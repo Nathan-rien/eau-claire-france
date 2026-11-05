@@ -33,9 +33,7 @@ const LABELS = {
     >,
     treats: 'Traite',
     doesNotTreat: 'Ne traite pas',
-    annual: 'Coût annuel',
     cta: 'Voir sur Amazon',
-    reviews: 'avis',
     compare: 'Voir le comparatif complet des filtres à eau',
   },
   en: {
@@ -48,9 +46,7 @@ const LABELS = {
     >,
     treats: 'Treats',
     doesNotTreat: 'Does not treat',
-    annual: 'Annual cost',
     cta: 'View on Amazon',
-    reviews: 'reviews',
     compare: 'See the full water filter comparison',
   },
 };
