@@ -118,7 +118,7 @@ export default function AffiliateProductPick({
                       <a
                         href={getAmazonUrl(p)}
                         target="_blank"
-                        rel="nofollow sponsored noopener noreferrer"
+                        rel="nofollow sponsored noopener"
                       onClick={() => trackAffiliateClick(p, { placement, position: idx + 1, language })}
                       >
                         {L.cta}
