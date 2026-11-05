@@ -1,12 +1,8 @@
 /**
- * ============================================================================
- * TODO — TAG AFFILIÉ AMAZON À REMPLACER
- * ----------------------------------------------------------------------------
- * Remplacer la valeur ci-dessous par le vrai tag Amazon Partenaires dès qu'il
- * est généré. C'est le SEUL endroit à modifier dans tout le projet.
- * ============================================================================
+ * Tag Amazon Partenaires (Club Partenaires FR) : seul endroit à modifier.
+ * Règles du programme : pas de prix, ni de note, ni de nombre d'avis affichés.
  */
-export const AMAZON_AFFILIATE_TAG = 'infoeau-PLACEHOLDER-21';
+export const AMAZON_AFFILIATE_TAG = 'infoeau-21';
 
 export type ProductTier = 'entry' | 'standard' | 'premium';
 export type ProductCategory = 'filtration' | 'taste';

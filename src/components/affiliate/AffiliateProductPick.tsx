@@ -33,9 +33,7 @@ const LABELS = {
     >,
     treats: 'Traite',
     doesNotTreat: 'Ne traite pas',
-    annual: 'Coût annuel',
     cta: 'Voir sur Amazon',
-    reviews: 'avis',
     compare: 'Voir le comparatif complet des filtres à eau',
   },
   en: {
@@ -48,9 +46,7 @@ const LABELS = {
     >,
     treats: 'Treats',
     doesNotTreat: 'Does not treat',
-    annual: 'Annual cost',
     cta: 'View on Amazon',
-    reviews: 'reviews',
     compare: 'See the full water filter comparison',
   },
 };
@@ -88,20 +84,6 @@ export default function AffiliateProductPick({
                   <h3 className="text-base font-semibold text-foreground leading-snug">{p.name}</h3>
                   <p className="text-sm text-muted-foreground mb-3">{p.brand}</p>
 
-                  <p className="text-lg font-bold text-foreground mb-1">{p.priceRange}</p>
-                  {p.annualCost && (
-                    <p className="text-xs text-muted-foreground mb-3">
-                      {L.annual} : {p.annualCost}
-                    </p>
-                  )}
-
-                  {typeof p.rating === 'number' && p.rating <= 5 && (
-                    <p className="text-xs text-muted-foreground mb-3">
-                      {p.rating.toFixed(1)}/5
-                      {p.reviewCount ? ` — ${p.reviewCount.toLocaleString('fr-FR')} ${L.reviews}` : ''}
-                    </p>
-                  )}
-
                   <ul className="space-y-1 mb-3">
                     {p.treats.slice(0, 3).map((t) => (
                       <li key={t} className="flex items-start gap-2 text-sm text-foreground">
@@ -132,7 +114,7 @@ export default function AffiliateProductPick({
                       <a
                         href={getAmazonUrl(p)}
                         target="_blank"
-                        rel="nofollow sponsored noopener noreferrer"
+                        rel="nofollow sponsored noopener"
                       onClick={() => trackAffiliateClick(p, { placement, position: idx + 1, language })}
                       >
                         {L.cta}
