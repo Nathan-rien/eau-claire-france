@@ -5,8 +5,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import {
   AFFILIATE_PRODUCTS,
   getAmazonUrl,
-  parseMinPrice,
   type ProductCategory,
+  type ProductTier,
 } from '@/config/affiliateProducts';
 import AffiliateDisclosure from './AffiliateDisclosure';
 import { trackAffiliateClick } from '@/utils/ga';
@@ -22,6 +22,8 @@ interface Props {
   placement?: string;
 }
 
+const TIER_ORDER: Record<ProductTier, number> = { entry: 0, standard: 1, premium: 2 };
+
 const LABELS = {
   fr: {
     title: 'Comparatif des solutions',
@@ -29,17 +31,14 @@ const LABELS = {
     filtration: 'Filtration',
     taste: 'Goût',
     product: 'Produit',
-    price: 'Prix',
-    annual: 'Coût annuel',
     treats: 'Traite',
     doesNotTreat: 'Ne traite pas',
-    rating: 'Note',
     action: 'Action',
     cta: 'Voir sur Amazon',
-    sort: 'Trier par prix',
+    sort: 'Trier par gamme',
     none: '—',
     scrollHint: 'Faites défiler horizontalement pour voir toutes les colonnes.',
-    reviews: 'avis',
+    tiers: { entry: 'Entrée de gamme', standard: 'Standard', premium: 'Premium' } as Record<ProductTier, string>,
   },
   en: {
     title: 'Comparison of solutions',
@@ -47,17 +46,14 @@ const LABELS = {
     filtration: 'Filtration',
     taste: 'Taste',
     product: 'Product',
-    price: 'Price',
-    annual: 'Annual cost',
     treats: 'Treats',
     doesNotTreat: 'Does not treat',
-    rating: 'Rating',
     action: 'Action',
     cta: 'View on Amazon',
-    sort: 'Sort by price',
+    sort: 'Sort by tier',
     none: '—',
     scrollHint: 'Scroll horizontally to see all columns.',
-    reviews: 'reviews',
+    tiers: { entry: 'Entry level', standard: 'Standard', premium: 'Premium' } as Record<ProductTier, string>,
   },
 };
 
@@ -79,7 +75,7 @@ export default function AffiliateComparisonTable({
     if (!category && filter !== 'all') list = list.filter((p) => p.category === filter);
     if (sortAsc !== null) {
       list = [...list].sort((a, b) => {
-        const d = parseMinPrice(a.priceRange) - parseMinPrice(b.priceRange);
+        const d = TIER_ORDER[a.tier] - TIER_ORDER[b.tier];
         return sortAsc ? d : -d;
       });
     }
@@ -126,24 +122,24 @@ export default function AffiliateComparisonTable({
       <p className="md:hidden text-xs text-muted-foreground mb-2">{L.scrollHint}</p>
 
       <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[900px] text-sm">
+        <table className="w-full min-w-[720px] text-sm">
           <thead className="bg-muted/50">
             <tr className="text-left">
               <th className="px-4 py-3 font-semibold">{L.product}</th>
-              <th className="px-4 py-3 font-semibold">{L.price}</th>
-              <th className="px-4 py-3 font-semibold">{L.annual}</th>
               <th className="px-4 py-3 font-semibold">{L.treats}</th>
               <th className="px-4 py-3 font-semibold">{L.doesNotTreat}</th>
-              <th className="px-4 py-3 font-semibold">{L.rating}</th>
               <th className="px-4 py-3 font-semibold">{L.action}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((p, idx) => (
               <tr key={p.slug} className="border-t border-border align-top">
-                <td className="px-4 py-4 max-w-[240px]">
+                <td className="px-4 py-4 max-w-[280px]">
                   <span className="block font-medium text-foreground">{p.name}</span>
                   <span className="block text-xs text-muted-foreground">{p.brand}</span>
+                  <span className="mt-1 inline-block rounded-full border border-border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-foreground">
+                    {L.tiers[p.tier]}
+                  </span>
                   <span className="block text-xs text-muted-foreground mt-1">{p.bestFor}</span>
                   {p.editorialWarning && (
                     <span className="mt-2 flex items-start gap-1.5 rounded-md bg-amber-50 border border-amber-200 px-2 py-1.5 text-[11px] text-amber-900">
@@ -152,10 +148,6 @@ export default function AffiliateComparisonTable({
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap font-semibold text-foreground">
-                  {p.priceRange}
-                </td>
-                <td className="px-4 py-4 text-muted-foreground">{p.annualCost ?? L.none}</td>
                 <td className="px-4 py-4">
                   <ul className="space-y-1">
                     {p.treats.map((t) => (
@@ -180,17 +172,12 @@ export default function AffiliateComparisonTable({
                     </ul>
                   )}
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap text-muted-foreground">
-                  {typeof p.rating === 'number' && p.rating <= 5
-                    ? `${p.rating.toFixed(1)}/5${p.reviewCount ? ` (${p.reviewCount.toLocaleString('fr-FR')} ${L.reviews})` : ''}`
-                    : L.none}
-                </td>
                 <td className="px-4 py-4">
                   <Button asChild size="sm" variant="outline">
                     <a
                       href={getAmazonUrl(p)}
                       target="_blank"
-                      rel="nofollow sponsored noopener noreferrer"
+                      rel="nofollow sponsored noopener"
                       onClick={() => trackAffiliateClick(p, { placement, position: idx + 1, language })}
                     >
                       {L.cta}
