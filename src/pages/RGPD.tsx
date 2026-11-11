@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Shield, Eye, FileText, Users, Lock } from 'lucide-react';
+import { Shield, Eye, FileText, Users, Lock, Cookie, ShoppingCart } from 'lucide-react';
 import Layout from '@/components/Layout';
 import SEOHead from '@/components/SEOHead';
 import { seoData } from '@/utils/seoData';
@@ -13,6 +13,8 @@ const RGPD = () => {
 
   const navItems = t('rgpd.navItems').split('|');
   const searchItems = t('rgpd.searchItems').split('|');
+  const necessaryItems = t('rgpd.cookies.necessaryItems').split('|');
+  const providerItems = t('rgpd.providers.items').split('|');
 
   const rights = [
     { title: t('rgpd.rightAccess'), desc: t('rgpd.rightAccessDesc') },
@@ -71,6 +73,7 @@ const RGPD = () => {
                   <p className="mt-4 text-sm text-gray-500">
                     <strong>{t('rgpd.navPurpose')}</strong>
                   </p>
+                  <p className="mt-2 text-sm text-gray-500">{t('rgpd.navNote')}</p>
                 </CardContent>
               </Card>
 
@@ -124,7 +127,6 @@ const RGPD = () => {
                     <li>• {t('rgpd.sec.t1')}</li>
                     <li>• {t('rgpd.sec.t2')}</li>
                     <li>• {t('rgpd.sec.t3')}</li>
-                    <li>• {t('rgpd.sec.t4')}</li>
                   </ul>
                 </div>
                 <div>
@@ -149,20 +151,62 @@ const RGPD = () => {
             </CardContent>
           </Card>
 
+
           <Card className="mb-8 md:mb-12">
             <CardHeader>
-              <CardTitle>{t('rgpd.retention')}</CardTitle>
+              <CardTitle className="flex items-center space-x-2">
+                <Cookie className="w-6 h-6 text-blue-600" />
+                <span>{t('rgpd.cookies.title')}</span>
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="space-y-3 text-gray-600">
+                <p>{t('rgpd.cookies.p1')}</p>
+                <p>{t('rgpd.cookies.p2')}</p>
+                <p>{t('rgpd.cookies.p3')}</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h4 className="font-semibold text-gray-900 mb-2">{t('rgpd.navData')}</h4>
-                  <p className="text-gray-600 text-sm">{t('rgpd.ret.nav')}</p>
+                  <h4 className="font-semibold text-gray-900 mb-2">{t('rgpd.cookies.necessaryTitle')}</h4>
+                  <ul className="space-y-1 text-gray-600 text-sm">
+                    {necessaryItems.map((item, i) => <li key={i}>• {item}</li>)}
+                  </ul>
                 </div>
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h4 className="font-semibold text-gray-900 mb-2">{t('rgpd.searchData')}</h4>
-                  <p className="text-gray-600 text-sm">{t('rgpd.ret.search')}</p>
+                  <h4 className="font-semibold text-gray-900 mb-2">{t('rgpd.cookies.withdrawTitle')}</h4>
+                  <p className="text-gray-600 text-sm">{t('rgpd.cookies.withdraw')}</p>
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="mb-8 md:mb-12">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <ShoppingCart className="w-6 h-6 text-green-600" />
+                <span>{t('rgpd.affiliate.title')}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3 text-gray-600">
+                <p>{t('rgpd.affiliate.p1')}</p>
+                <p>{t('rgpd.affiliate.p2')}</p>
+                <p>{t('rgpd.affiliate.p3')}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="mb-8 md:mb-12">
+            <CardHeader>
+              <CardTitle>{t('rgpd.providers.title')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2 text-gray-600">
+                {providerItems.map((item, i) => <li key={i}>• {item}</li>)}
+              </ul>
+              <div className="bg-gray-50 p-4 rounded-lg mt-4">
+                <h4 className="font-semibold text-gray-900 mb-2">{t('rgpd.ondine.title')}</h4>
+                <p className="text-gray-600 text-sm">{t('rgpd.ondine.desc')}</p>
               </div>
             </CardContent>
           </Card>
