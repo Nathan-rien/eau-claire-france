@@ -6,7 +6,16 @@
     <atom:link href="https://infoeau.fr/lettre-de-leau/rss.xml" rel="self" type="application/rss+xml" />
     <description>Actualités, scandales, réglementation et enquêtes sur la qualité de l'eau en France.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Thu, 05 Nov 2026 11:57:56 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 11 Nov 2026 07:09:35 GMT</lastBuildDate>
+    <item>
+      <title>Pesticides dans l&apos;eau potable : les filtres face au défi de la pollution</title>
+      <link>https://infoeau.fr/lettre-de-leau/pesticides-eau-potable-filtres-solutions-pollution</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/pesticides-eau-potable-filtres-solutions-pollution</guid>
+      <pubDate>Mon, 09 Nov 2026 17:19:46 GMT</pubDate>
+      <category>qualite</category>
+      <description>Face à la présence de résidus de pesticides touchant 36 millions de Français, carafes filtrantes et charbons actifs séduisent les foyers. Mais ces réponses individuelles se heurtent à des limites techniques et financières majeures.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-11-09/pesticides-eau-potable-filtres-solutions-pollution-1794244785299.png" type="image/jpeg" />
+    </item>
     <item>
       <title>Deux-Sèvres : le géant Terrena épinglé pour des rejets menaçant l&apos;eau potable</title>
       <link>https://infoeau.fr/lettre-de-leau/deux-sevres-terrena-ovalis-pollution-eau-potable</link>
