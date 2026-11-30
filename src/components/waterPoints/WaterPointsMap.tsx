@@ -4,22 +4,21 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapboxSecurityService } from '@/services/mapboxSecurityService';
 import {
   WaterPoint,
-  WaterPointType,
-  WATER_POINT_TYPES,
   WATER_POINT_TYPE_META,
   POTABILITE_META,
   isWaterBody,
 } from '@/data/waterPoints';
-import type { MapCell, MapView } from '@/lib/zoneEauView';
+import { directionsUrl, type MapCell, type MapView } from '@/lib/zoneEauView';
 
 interface WaterPointsMapProps {
   points: WaterPoint[];
   photoUrls?: Record<string, string>;
-  height?: number;
+  /** Classes setting the map size and shape. */
+  className?: string;
+  /** When set, a tapped point is handed over instead of opening a popup. */
+  onPointSelect?: (point: WaterPoint) => void;
   /** Aggregated overview cells, shown instead of points at low zoom. */
   cells?: MapCell[];
-  /** Types shown in the legend; defaults to every type. */
-  legendTypes?: WaterPointType[];
   onViewChange?: (view: MapView) => void;
 }
 
@@ -45,16 +44,16 @@ const escapeHtml = (value: string) =>
 const WaterPointsMap: React.FC<WaterPointsMapProps> = ({
   points,
   photoUrls = {},
-  height = 560,
+  className = 'h-[560px] rounded-lg shadow-lg',
   cells = [],
-  legendTypes = WATER_POINT_TYPES,
   onViewChange,
+  onPointSelect,
 }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const loadedRef = useRef(false);
-  const latestData = useRef({ points, photoUrls, cells, onViewChange });
-  latestData.current = { points, photoUrls, cells, onViewChange };
+  const latestData = useRef({ points, photoUrls, cells, onViewChange, onPointSelect });
+  latestData.current = { points, photoUrls, cells, onViewChange, onPointSelect };
 
   const toGeoJson = (list: WaterPoint[]) => ({
     type: 'FeatureCollection' as const,
@@ -91,7 +90,13 @@ const WaterPointsMap: React.FC<WaterPointsMapProps> = ({
     map.current = new mapboxgl.Map(
       MapboxSecurityService.createSecureMapOptions(mapContainer.current)
     );
-    map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
+    map.current.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
+    map.current.addControl(
+      new mapboxgl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false, showUserLocation: true }),
+      'top-right'
+    );
+    const resizeObserver = new ResizeObserver(() => map.current?.resize());
+    resizeObserver.observe(mapContainer.current);
 
     map.current.on('load', () => {
       if (!map.current) return;
@@ -213,46 +218,34 @@ const WaterPointsMap: React.FC<WaterPointsMapProps> = ({
       map.current.on('click', 'wp-unclustered', (e) => {
         const f = e.features?.[0];
         if (!f || !map.current) return;
+        const select = latestData.current.onPointSelect;
+        if (select) {
+          const point = latestData.current.points.find((x) => x.id === f.properties?.id);
+          if (point) { select(point); return; }
+        }
         const p = f.properties as Record<string, string>;
         const coords = (f.geometry as GeoJSON.Point).coordinates as [
           number,
           number
         ];
         const html = `
-          <div style="padding:8px;min-width:210px;max-width:260px">
-            <h3 style="font-weight:700;font-size:14px;margin:0 0 6px">${escapeHtml(
-              p.typeLabel || ''
-            )}</h3>
-            ${
-              p.photo
-                ? `<img src="${p.photo}" alt="" style="width:100%;border-radius:6px;margin-bottom:6px" />`
-                : ''
-            }
-            ${
-              p.description
-                ? `<p style="font-size:12px;color:#334155;margin:0 0 6px">${escapeHtml(
-                    p.description
-                  )}</p>`
-                : ''
-            }
-            ${
-              p.accessibilite
-                ? `<p style="font-size:11px;color:#64748b;margin:0 0 6px"><strong>Accès :</strong> ${escapeHtml(
-                    p.accessibilite
-                  )}</p>`
-                : ''
-            }
-            ${p.waterBody ? '<p style="font-size:12px;font-weight:700;color:#b91c1c;margin:0 0 6px">Non potable — ne pas boire cette eau.</p>' : ''}
-            <p style="font-size:11px;color:#64748b;margin:0">${escapeHtml(
-              p.potabilite || ''
-            )}</p>
-            <p style="font-size:11px;margin:6px 0 0">Coordonnées : ${escapeHtml(String(p.latitude))}, ${escapeHtml(String(p.longitude))}</p>
-            <p style="font-size:11px;margin:6px 0 0">Source : ${escapeHtml(p.sourceLabel || '')}${p.importedAt ? ` · Importé / mis à jour le ${escapeHtml(p.importedAt)}` : ''}</p>
-            ${/^osm:(node|way|relation)\/\d+$/.test(p.sourceRef || '') ? `<a href="https://www.openstreetmap.org/${p.sourceRef.slice(4)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;text-decoration:underline">Voir la fiche OpenStreetMap</a>` : ''}
-            <p style="font-size:10px;color:#94a3b8;margin:6px 0 0">Signalement communautaire, non vérifié officiellement.</p>
+          <div style="padding:4px 2px;min-width:220px;max-width:300px;font-size:13px;line-height:1.45;color:#0f172a">
+            <h3 style="font-weight:700;font-size:15px;margin:0 0 6px">${escapeHtml(p.typeLabel || '')}</h3>
+            ${p.photo ? `<img src="${p.photo}" alt="" style="width:100%;border-radius:6px;margin-bottom:6px" />` : ''}
+            ${p.description ? `<p style="margin:0 0 6px;color:#334155">${escapeHtml(p.description)}</p>` : ''}
+            ${p.accessibilite ? `<p style="margin:0 0 6px;color:#475569"><strong>Accès :</strong> ${escapeHtml(p.accessibilite)}</p>` : ''}
+            ${p.waterBody ? '<p style="font-weight:700;color:#b91c1c;margin:0 0 6px">Non potable — ne pas boire cette eau.</p>' : ''}
+            <p style="margin:0;color:#475569">${escapeHtml(p.potabilite || '')}</p>
+            <p style="margin:6px 0 0">Coordonnées : ${escapeHtml(String(p.latitude))}, ${escapeHtml(String(p.longitude))}</p>
+            <p style="margin:6px 0 0;color:#475569">Source : ${escapeHtml(p.sourceLabel || '')}${p.importedAt ? ` · Importé / mis à jour le ${escapeHtml(p.importedAt)}` : ''}</p>
+            <p style="margin:8px 0 0;display:flex;gap:12px;flex-wrap:wrap">
+              <a href="${directionsUrl(Number(p.latitude), Number(p.longitude))}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:600">Itinéraire</a>
+              ${/^osm:(node|way|relation)\/\d+$/.test(p.sourceRef || '') ? `<a href="https://www.openstreetmap.org/${p.sourceRef.slice(4)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">Fiche OpenStreetMap</a>` : ''}
+            </p>
+            <p style="color:#64748b;margin:6px 0 0">Signalement communautaire, non vérifié officiellement.</p>
           </div>
         `;
-        new mapboxgl.Popup({ offset: 14, maxWidth: '280px' })
+        new mapboxgl.Popup({ offset: 14, maxWidth: '320px' })
           .setLngLat(coords)
           .setHTML(html)
           .addTo(map.current);
@@ -271,6 +264,7 @@ const WaterPointsMap: React.FC<WaterPointsMapProps> = ({
     });
 
     return () => {
+      resizeObserver.disconnect();
       loadedRef.current = false;
       map.current?.remove();
       map.current = null;
@@ -293,32 +287,7 @@ const WaterPointsMap: React.FC<WaterPointsMapProps> = ({
     (map.current.getSource(CELLS_ID) as mapboxgl.GeoJSONSource | undefined)?.setData(cellsGeoJson(cells) as never);
   }, [cells]);
 
-  return (
-    <div className="relative">
-      <div
-        ref={mapContainer}
-        className="w-full rounded-lg overflow-hidden shadow-lg"
-        style={{ height: `${height}px` }}
-      />
-      <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur rounded-lg shadow-lg p-3 max-w-[220px] max-h-[45%] overflow-y-auto">
-        <p className="text-xs font-semibold text-gray-700 mb-2">
-          Types de points
-        </p>
-        <ul className="space-y-1">
-          {legendTypes.length === 0 && <li className="text-xs text-gray-500">Aucun type sélectionné</li>}
-          {legendTypes.map((key) => { const meta = WATER_POINT_TYPE_META[key]; return (
-            <li key={key} className="flex items-center gap-2 text-xs">
-              <span
-                className="inline-block w-3 h-3 rounded-full"
-                style={{ background: meta.color }}
-              />
-              <span className="text-gray-700">{meta.group === 'plans_eau' ? `${meta.short} (non potable)` : meta.short}</span>
-            </li>
-          ); })}
-        </ul>
-      </div>
-    </div>
-  );
+  return <div ref={mapContainer} className={`w-full overflow-hidden ${className}`} />;
 };
 
 export default WaterPointsMap;

@@ -46,3 +46,7 @@ export function countByType(items: { type: string; n?: number }[]): Partial<Reco
   for (const it of items) out[it.type] = (out[it.type] || 0) + Number(it.n ?? 1);
   return out;
 }
+
+/** Opens the coordinates in the device's maps app or Google Maps. */
+export const directionsUrl = (lat: number, lon: number) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;

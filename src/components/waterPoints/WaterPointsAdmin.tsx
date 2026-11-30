@@ -350,7 +350,7 @@ const WaterPointsAdmin: React.FC = () => {
           <LazyWaterPointsMap
             points={mapPoints}
             photoUrls={photoUrls}
-            height={320}
+            className="h-[320px] rounded-lg shadow-lg"
           />
         )}
 
