@@ -91,21 +91,27 @@ const ZoneEau: React.FC = () => {
 
   const [showForm, setShowForm] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [view, setView] = useState<MapView>(FRANCE_VIEW);
+  const [view, setView] = useState<MapView | null>(null);
+  const viewReady = useRef(false);
   const debounce = useRef<number>();
   const onViewChange = useCallback((v: MapView) => {
     window.clearTimeout(debounce.current);
+    if (!viewReady.current) {
+      viewReady.current = true;
+      setView(v);
+      return;
+    }
     debounce.current = window.setTimeout(() => setView(v), 300);
   }, []);
   useEffect(() => () => window.clearTimeout(debounce.current), []);
 
-  const qView = queryView(view);
+  const qView = queryView(view ?? FRANCE_VIEW);
   const overview = qView.zoom < POINTS_MIN_ZOOM;
   const groupActive = (g: WaterPointGroup) => typesInGroup(g).some((t) => activeSet.has(t));
   const groupQuery = (g: WaterPointGroup, enabled: boolean) => ({
     queryKey: ['zone-eau', g, qView],
     queryFn: () => fetchGroup(g, qView),
-    enabled,
+    enabled: enabled && view !== null,
     staleTime: 2 * 60 * 1000,
     placeholderData: (prev: GroupData | undefined) => prev,
   });

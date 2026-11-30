@@ -25,6 +25,26 @@ interface WaterPointsMapProps {
 const SOURCE_ID = 'water-points';
 const CELLS_ID = 'water-cells';
 
+/** Restore an explicit URL camera; otherwise fit metropolitan France without animation. */
+export function initialWaterMapView(url: URL, desktop: boolean) {
+  const hash = /^#(\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)(?:\/.*)?$/.exec(url.hash);
+  const center = url.searchParams.get('center')?.split(',');
+  const zoom = hash ? Number(hash[1]) : Number(url.searchParams.get('zoom') ?? NaN);
+  const lat = hash ? Number(hash[2]) : Number(center?.[1] ?? url.searchParams.get('lat') ?? NaN);
+  const lon = hash ? Number(hash[3]) : Number(center?.[0] ?? url.searchParams.get('lng') ?? url.searchParams.get('lon') ?? NaN);
+  if ([zoom, lat, lon].every(Number.isFinite) && zoom >= 1 && zoom <= 18 && Math.abs(lat) <= 85 && Math.abs(lon) <= 180) {
+    return { center: [lon, lat] as [number, number], zoom };
+  }
+  return {
+    bounds: [[-5.5, 41.0], [10.0, 51.5]] as [[number, number], [number, number]],
+    fitBoundsOptions: {
+      padding: desktop ? { top: 24, bottom: 48, left: 24, right: 24 } : { top: 48, bottom: 88, left: 8, right: 8 },
+      duration: 0,
+      retainPadding: false,
+    },
+  };
+}
+
 const cellsGeoJson = (cells: MapCell[]) => ({
   type: 'FeatureCollection' as const,
   features: cells.map((c) => ({
@@ -87,9 +107,11 @@ const WaterPointsMap: React.FC<WaterPointsMapProps> = ({
     if (!mapContainer.current) return;
 
     MapboxSecurityService.configureMapbox(mapboxgl);
+    const initialView = initialWaterMapView(new URL(window.location.href), window.matchMedia('(min-width: 1024px)').matches);
     map.current = new mapboxgl.Map(
-      MapboxSecurityService.createSecureMapOptions(mapContainer.current)
+      { ...MapboxSecurityService.createSecureMapOptions(mapContainer.current), projection: 'mercator', ...('center' in initialView ? initialView : {}) }
     );
+    if (initialView.bounds) map.current.fitBounds(initialView.bounds, initialView.fitBoundsOptions);
     map.current.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
     map.current.addControl(
       new mapboxgl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false, showUserLocation: true }),
@@ -100,6 +122,9 @@ const WaterPointsMap: React.FC<WaterPointsMapProps> = ({
 
     map.current.on('load', () => {
       if (!map.current) return;
+      // The page has now sized the map; fit before emitting the first query viewport.
+      map.current.resize();
+      if (initialView.bounds) map.current.fitBounds(initialView.bounds, initialView.fitBoundsOptions);
 
       map.current.addSource(SOURCE_ID, {
         type: 'geojson',
