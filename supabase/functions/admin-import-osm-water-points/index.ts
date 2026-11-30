@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { osmWaterPoint, type OsmNode } from './osm.ts';
 import { ImportError, parseOverpass, httpImportError } from './overpass.ts';
+import { OSM_CATEGORIES, buildCategoryQuery, isOsmCategory, type OsmCategory } from './categories.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -13,17 +14,14 @@ const OVERPASS_URLS = ['https://overpass-api.de/api/interpreter', 'https://overp
 
 // France métropolitaine (approximatif)
 const DEFAULT_BBOX = { south: 41.0, west: -5.5, north: 51.5, east: 10.0 };
-const DEFAULT_GRID = 8; // 64 sous-zones : évite les timeouts Overpass
 // 1 seule sous-zone par appel : reste largement sous la limite de temps
 // de la passerelle Edge Function (sinon la requête est coupée côté client).
 const DEFAULT_TILES_PER_RUN = 1;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const buildQuery = (s: number, w: number, n: number, e: number) =>
-  `[out:json][timeout:8];node["amenity"="drinking_water"](${s},${w},${n},${e});out body;`;
-
 async function fetchTile(
+  category: OsmCategory,
   s: number,
   w: number,
   n: number,
@@ -32,7 +30,7 @@ async function fetchTile(
 ): Promise<OsmNode[]> {
   try {
     const url = new URL(OVERPASS_URLS[attempt % OVERPASS_URLS.length]);
-    url.searchParams.set('data', buildQuery(s, w, n, e));
+    url.searchParams.set('data', buildCategoryQuery(category, s, w, n, e));
     const res = await fetch(url, {
       method: 'GET',
       headers: {
@@ -117,7 +115,10 @@ Deno.serve(async (req) => {
       const n = Number(v ?? def);
       return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : def;
     };
-    const grid = clamp(body.grid, DEFAULT_GRID, 1, 20);
+    const rawCategory = body.category ?? 'potables';
+    if (!isOsmCategory(rawCategory)) return json({ ok: false, error: 'Catégorie inconnue', retryable: false }, 400);
+    const category: OsmCategory = rawCategory;
+    const grid = clamp(body.grid, OSM_CATEGORIES[category].grid, 1, 40);
     const attempt = clamp(body.attempt, 0, 0, 10);
     const totalTiles = grid * grid;
     const tileStart = clamp(body.tile_start, 0, 0, totalTiles - 1);
@@ -146,7 +147,7 @@ Deno.serve(async (req) => {
       const e = w + lngStep;
 
       if (tilesQueried > 0) await sleep(1100); // >= 1s entre deux requêtes
-      const nodes = await fetchTile(s, w, n, e, attempt);
+      const nodes = await fetchTile(category, s, w, n, e, attempt);
       tilesQueried++;
       totalReceived += nodes.length;
       console.log(`Tile ${t + 1}/${totalTiles}: ${nodes.length} nodes`);
@@ -188,6 +189,7 @@ Deno.serve(async (req) => {
       created,
       updated,
       grid,
+      category,
       tiles_queried: tilesQueried,
       tile_start: tileStart,
       next_tile: nextTile,

@@ -881,6 +881,55 @@ export type Database = {
       refresh_prices_view: { Args: never; Returns: undefined }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      water_points_grid: {
+        Args: {
+          cell: number
+          max_lat: number
+          max_lon: number
+          min_lat: number
+          min_lon: number
+          p_types: string[]
+        }
+        Returns: {
+          cell_lat: number
+          cell_lon: number
+          n: number
+          type: string
+        }[]
+      }
+      water_points_in_bbox: {
+        Args: {
+          max_lat: number
+          max_lon: number
+          min_lat: number
+          min_lon: number
+          p_limit?: number
+          p_types: string[]
+        }
+        Returns: {
+          accessibilite: string | null
+          created_at: string
+          derniere_verification_at: string | null
+          description: string | null
+          id: string
+          latitude: number
+          longitude: number
+          photo_url: string | null
+          soumis_par: string | null
+          source_donnee: Database["public"]["Enums"]["water_point_source_donnee"]
+          source_ref: string | null
+          statut_moderation: Database["public"]["Enums"]["water_point_moderation"]
+          statut_potabilite: Database["public"]["Enums"]["water_point_potabilite"]
+          type: Database["public"]["Enums"]["water_point_type"]
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "water_points"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
     }
     Enums: {
       app_role: "admin" | "user"
@@ -899,6 +948,14 @@ export type Database = {
         | "source"
         | "point_recharge"
         | "autre"
+        | "robinet"
+        | "point_eau_campingcar"
+        | "puits"
+        | "fontaine_decorative"
+        | "lac"
+        | "etang"
+        | "reservoir"
+        | "autre_plan_eau"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1044,6 +1101,14 @@ export const Constants = {
         "source",
         "point_recharge",
         "autre",
+        "robinet",
+        "point_eau_campingcar",
+        "puits",
+        "fontaine_decorative",
+        "lac",
+        "etang",
+        "reservoir",
+        "autre_plan_eau",
       ],
     },
   },

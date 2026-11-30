@@ -1,14 +1,9 @@
 import React, { Suspense } from 'react';
 import LoadingMap from '@/components/LoadingMap';
-import type { WaterPoint } from '@/data/waterPoints';
 
 const WaterPointsMap = React.lazy(() => import('./WaterPointsMap'));
 
-interface LazyWaterPointsMapProps {
-  points: WaterPoint[];
-  photoUrls?: Record<string, string>;
-  height?: number;
-}
+type LazyWaterPointsMapProps = React.ComponentProps<typeof import('./WaterPointsMap').default>;
 
 const LazyWaterPointsMap: React.FC<LazyWaterPointsMapProps> = (props) => (
   <Suspense fallback={<LoadingMap />}>

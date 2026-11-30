@@ -7,9 +7,17 @@ export const WATER_POINT_PHOTO_BUCKET = 'water-points-photos';
 
 export type WaterPointType =
   | 'fontaine_publique'
-  | 'source'
+  | 'robinet'
+  | 'point_eau_campingcar'
   | 'point_recharge'
-  | 'autre';
+  | 'source'
+  | 'puits'
+  | 'fontaine_decorative'
+  | 'autre'
+  | 'lac'
+  | 'etang'
+  | 'reservoir'
+  | 'autre_plan_eau';
 
 export type WaterPointPotabilite =
   | 'non_verifie'
@@ -43,39 +51,42 @@ export interface WaterPoint {
   derniere_verification_at: string | null;
 }
 
+export type WaterPointGroup = 'potables' | 'non_verifies' | 'plans_eau';
+
 export const WATER_POINT_TYPE_META: Record<
   WaterPointType,
-  { label: string; short: string; color: string; bg: string }
+  { label: string; short: string; color: string; bg: string; group: WaterPointGroup }
 > = {
-  fontaine_publique: {
-    label: 'Fontaine publique',
-    short: 'Fontaine',
-    color: '#3b82f6',
-    bg: '#dbeafe',
-  },
-  source: {
-    label: 'Source naturelle',
-    short: 'Source',
-    color: '#22c55e',
-    bg: '#dcfce7',
-  },
-  point_recharge: {
-    label: 'Point de recharge (type Refill)',
-    short: 'Recharge',
-    color: '#0ea5e9',
-    bg: '#e0f2fe',
-  },
-  autre: {
-    label: 'Autre point d\u2019eau',
-    short: 'Autre',
-    color: '#64748b',
-    bg: '#f1f5f9',
-  },
+  fontaine_publique: { label: 'Fontaine d\u2019eau potable', short: 'Fontaine potable', color: '#2563eb', bg: '#dbeafe', group: 'potables' },
+  robinet: { label: 'Robinet public', short: 'Robinet', color: '#0891b2', bg: '#cffafe', group: 'potables' },
+  point_eau_campingcar: { label: 'Point d\u2019eau camping-car', short: 'Camping-car', color: '#0d9488', bg: '#ccfbf1', group: 'potables' },
+  point_recharge: { label: 'Point de recharge (type Refill)', short: 'Recharge', color: '#0ea5e9', bg: '#e0f2fe', group: 'potables' },
+  source: { label: 'Source naturelle', short: 'Source', color: '#16a34a', bg: '#dcfce7', group: 'non_verifies' },
+  puits: { label: 'Puits', short: 'Puits', color: '#a16207', bg: '#fef9c3', group: 'non_verifies' },
+  fontaine_decorative: { label: 'Fontaine non potable', short: 'Fontaine non potable', color: '#ea580c', bg: '#ffedd5', group: 'non_verifies' },
+  autre: { label: 'Autre point d\u2019eau', short: 'Autre', color: '#64748b', bg: '#f1f5f9', group: 'non_verifies' },
+  lac: { label: 'Lac (non potable)', short: 'Lac', color: '#7c3aed', bg: '#ede9fe', group: 'plans_eau' },
+  etang: { label: 'Étang (non potable)', short: 'Étang', color: '#9333ea', bg: '#f3e8ff', group: 'plans_eau' },
+  reservoir: { label: 'Réservoir (non potable)', short: 'Réservoir', color: '#475569', bg: '#e2e8f0', group: 'plans_eau' },
+  autre_plan_eau: { label: 'Autre plan d\u2019eau (non potable)', short: 'Autre plan d\u2019eau', color: '#6d28d9', bg: '#ede9fe', group: 'plans_eau' },
 };
 
 export const WATER_POINT_TYPES = Object.keys(
   WATER_POINT_TYPE_META
 ) as WaterPointType[];
+
+/** Loading order matters: potable points are requested first. */
+export const WATER_POINT_GROUPS: { id: WaterPointGroup; label: string }[] = [
+  { id: 'potables', label: 'Points d\u2019eau potable (déclarés)' },
+  { id: 'non_verifies', label: 'Non potables ou non vérifiés' },
+  { id: 'plans_eau', label: 'Plans d\u2019eau — jamais potables' },
+];
+
+export const typesInGroup = (group: WaterPointGroup) =>
+  WATER_POINT_TYPES.filter((t) => WATER_POINT_TYPE_META[t].group === group);
+
+export const isWaterBody = (type: WaterPointType) =>
+  WATER_POINT_TYPE_META[type]?.group === 'plans_eau';
 
 export const POTABILITE_META: Record<
   WaterPointPotabilite,

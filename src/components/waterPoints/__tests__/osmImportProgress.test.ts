@@ -1,4 +1,4 @@
-import { newOsmImportProgress, remainingOsmTiles, osmRetryDelay, osmTileStatus } from '../osmImportProgress';
+import { newOsmImportProgress, remainingOsmTiles, osmRetryDelay, osmTileStatus, osmCategoryGrid, OSM_IMPORT_CATEGORIES } from '../osmImportProgress';
 
 describe('OSM remaining sector recovery', () => {
   test('resumption skips processed sectors and retains failed sectors', () => {
@@ -18,5 +18,14 @@ describe('OSM remaining sector recovery', () => {
   test('automatic retry backs off and honors a longer provider delay', () => {
     expect([0, 1, 2].map(attempt => osmRetryDelay(attempt))).toEqual([2000, 4000, 8000]);
     expect(osmRetryDelay(1, 15000)).toBe(15000);
+  });
+});
+describe('OSM import categories', () => {
+  test('water bodies use a finer grid and every category resumes on its own tiles', () => {
+    const progress = newOsmImportProgress();
+    progress.completed = [0];
+    expect(remainingOsmTiles(progress, osmCategoryGrid('plans_eau'))).toHaveLength(1023);
+    expect(OSM_IMPORT_CATEGORIES[0].id).toBe('potables');
+    expect(OSM_IMPORT_CATEGORIES[OSM_IMPORT_CATEGORIES.length - 1].id).toBe('plans_eau');
   });
 });

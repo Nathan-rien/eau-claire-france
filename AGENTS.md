@@ -1,9 +1,11 @@
 - Keep Zone d’Eau data separate from price/quality comparisons; its community moderation lifecycle is independent.
 - Mapbox load callbacks must read current water-point data from refs so network and map readiness cannot race.
-- Use the OSM mapping helper for imports; preserve source identifiers and distinguish import timestamps from inspections.
+- Use the OSM mapping helper for imports; source_ref is `osm:<node|way|relation>/<id>` because element ids collide across kinds; distinguish import timestamps from inspections.
+- Classify OSM water types in one pure function; water bodies are always non potable and only explicit drinking_water=yes is potable, so the map never promises potability.
+- Import OSM by category (potables first, water bodies last, finer grid for water bodies) with progress stored per category; dense categories would otherwise time out Overpass.
+- Zone d'Eau loads by viewport via RPCs: aggregated grid cells below the points zoom, real points above, one query per type group in potable-first order; full loads cannot scale to hundreds of thousands of rows.
 - Persist OSM tile progress locally (not authorization); retry transient failures with backoff, preserve failed tiles, and halt on authentication or database errors.
 - Resume explicitly started OSM imports in the same browser, skip completed sectors, and bound automatic recovery passes; this preserves progress without endless provider requests.
-- Paginate validated public water points in stable identifier order to avoid the API row limit silently hiding locations.
 - Keep crisis consumption calculations as pure exports alongside their React calculator, with local-only form state; this makes numeric assumptions testable without persisting household information.
 - Resolve and briefly cache the latest price run once for concurrent price consumers; use stable identifier ordering and explicit offsets for incremental price batches to avoid duplicate requests and overlapping pages.
 - Price summaries use a narrow uncounted query and a prerender JSON snapshot outside the React root; refresh silently and fetch table rows alongside reference data to avoid loading cascades without hydration.

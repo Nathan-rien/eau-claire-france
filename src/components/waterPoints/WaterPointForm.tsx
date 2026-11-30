@@ -19,12 +19,13 @@ import {
   WATER_POINT_TYPE_META,
   WATER_POINT_PHOTO_BUCKET,
   WaterPointType,
+  isWaterBody,
   WaterPointPotabilite,
   POTABILITE_META,
 } from '@/data/waterPoints';
 
 const pointSchema = z.object({
-  type: z.enum(['fontaine_publique', 'source', 'point_recharge', 'autre']),
+  type: z.enum(WATER_POINT_TYPES as [WaterPointType, ...WaterPointType[]]),
   latitude: z
     .number({ invalid_type_error: 'Latitude invalide' })
     .min(-90)
@@ -143,7 +144,8 @@ const WaterPointForm: React.FC<WaterPointFormProps> = ({ onSubmitted }) => {
         longitude: longitude === '' ? NaN : Number(longitude),
         description,
         accessibilite,
-        statut_potabilite: potabilite,
+        // Water bodies are never potable, whatever the contributor selects.
+        statut_potabilite: isWaterBody(type) ? 'declare_non_potable' : potabilite,
         consent,
       });
 
@@ -438,6 +440,11 @@ const WaterPointForm: React.FC<WaterPointFormProps> = ({ onSubmitted }) => {
             >
               Potabilité déclarée
             </label>
+            {isWaterBody(type) ? (
+              <p id="wp-potabilite" className="text-sm font-medium text-destructive">
+                Non potable — un plan d&apos;eau n&apos;est jamais une eau de boisson.
+              </p>
+            ) : (
             <select
               id="wp-potabilite"
               value={potabilite}
@@ -454,6 +461,7 @@ const WaterPointForm: React.FC<WaterPointFormProps> = ({ onSubmitted }) => {
                 </option>
               ))}
             </select>
+            )}
           </div>
 
           {/* Photo */}
