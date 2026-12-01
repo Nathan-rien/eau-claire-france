@@ -8,7 +8,7 @@
 
 ## Étapes
 1. Vérifier d'abord la version déployée : appeler la fonction une fois comme admin et lire ses logs. Si rien n'arrive, la redéployer.
-2. Lancer les appels Overpass en POST (`data=` dans le corps) plutôt qu'en GET avec un Content-Type erroné, et ajouter un contact au User-Agent (`infoeau.fr (nth.orso@gmail.com)`).
+2. Lancer les appels Overpass en POST (`data=` dans le corps) plutôt qu'en GET avec un Content-Type erroné, et utiliser le User-Agent `infoeau.fr water-points import/1.1 (+https://infoeau.fr)`.
 3. Ajouter un troisième serveur de secours (overpass.private.coffee) et changer de serveur à chaque nouvelle tentative.
 4. Faire passer le délai à 20 s côté Overpass (`[timeout:20]`) et à 25 s côté fonction.
 5. Dans l'admin, si 5 zones de suite échouent en `timeout` ou `network`, mettre l'import en pause avec le message « OpenStreetMap ne répond pas, réessayez plus tard » au lieu d'enchaîner les 256 zones.

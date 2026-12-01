@@ -5,6 +5,50 @@ export class ImportError extends Error {
     super(message);
   }
 }
+
+export const OVERPASS_USER_AGENT = 'infoeau.fr water-points import/1.1 (+https://infoeau.fr)';
+export const OVERPASS_URLS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+] as const;
+
+export const overpassUrlsForAttempt = (attempt = 0) => {
+  const offset = ((Math.trunc(attempt) % OVERPASS_URLS.length) + OVERPASS_URLS.length) % OVERPASS_URLS.length;
+  return OVERPASS_URLS.map((_, index) => OVERPASS_URLS[(index + offset) % OVERPASS_URLS.length]);
+};
+
+type OverpassFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+
+export async function fetchOverpass(query: string, attempt = 0, fetcher: OverpassFetch = fetch): Promise<OsmNode[]> {
+  let lastError: ImportError | null = null;
+  for (const url of overpassUrlsForAttempt(attempt)) {
+    try {
+      const res = await fetcher(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': OVERPASS_USER_AGENT,
+        },
+        body: new URLSearchParams({ data: query }),
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (!res.ok) throw httpImportError(res.status, res.headers.get('Retry-After'));
+      let data: unknown;
+      try { data = await res.json(); } catch { throw new ImportError('Réponse OpenStreetMap non JSON', 'invalid_response'); }
+      return parseOverpass(data);
+    } catch (err) {
+      const message = (err as Error)?.message || 'Unknown Overpass error';
+      console.error(`Overpass failed on ${url}: ${message}`);
+      lastError = err instanceof ImportError
+        ? err
+        : new ImportError(`OpenStreetMap : ${message}`, /timeout|timed out|abort/i.test(message) ? 'timeout' : 'network');
+      if (!lastError.retryable) throw lastError;
+    }
+  }
+  throw lastError ?? new ImportError('Aucun serveur OpenStreetMap disponible', 'network');
+}
+
 // deno-lint-ignore no-explicit-any
 type RawElement = any;
 export function parseOverpass(data: unknown): OsmNode[] {

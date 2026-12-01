@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { osmWaterPoint, type OsmNode } from './osm.ts';
-import { ImportError, parseOverpass, httpImportError } from './overpass.ts';
+import { osmWaterPoint } from './osm.ts';
+import { ImportError, fetchOverpass } from './overpass.ts';
 import { OSM_CATEGORIES, buildCategoryQuery, isOsmCategory, type OsmCategory } from './categories.ts';
 
 const json = (body: unknown, status = 200) =>
@@ -10,8 +10,6 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
-const OVERPASS_URLS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-
 // France métropolitaine (approximatif)
 const DEFAULT_BBOX = { south: 41.0, west: -5.5, north: 51.5, east: 10.0 };
 // 1 seule sous-zone par appel : reste largement sous la limite de temps
@@ -19,42 +17,6 @@ const DEFAULT_BBOX = { south: 41.0, west: -5.5, north: 51.5, east: 10.0 };
 const DEFAULT_TILES_PER_RUN = 1;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-async function fetchTile(
-  category: OsmCategory,
-  s: number,
-  w: number,
-  n: number,
-  e: number,
-  attempt = 0
-): Promise<OsmNode[]> {
-  try {
-    const url = new URL(OVERPASS_URLS[attempt % OVERPASS_URLS.length]);
-    url.searchParams.set('data', buildCategoryQuery(category, s, w, n, e));
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        // Overpass refuse les requêtes sans User-Agent identifiable (406)
-        'User-Agent': 'infoeau.fr water-points import/1.0',
-      },
-      // La plateforme arrête les fonctions longues sans leur laisser répondre.
-      // Une tentative courte laisse le client relancer proprement la zone.
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) {
-      throw httpImportError(res.status, res.headers.get('Retry-After'));
-    }
-    let data: unknown;
-    try { data = await res.json(); } catch { throw new ImportError('Réponse OpenStreetMap non JSON', 'invalid_response'); }
-    return parseOverpass(data);
-  } catch (err) {
-    const message = (err as Error)?.message || 'Unknown Overpass error';
-    console.error(`Overpass tile failed (${s},${w},${n},${e}): ${message}`);
-    if (err instanceof ImportError) throw err;
-    throw new ImportError(`OpenStreetMap : ${message}`, /timeout|abort/i.test(message) ? 'timeout' : 'network');
-  }
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -147,7 +109,7 @@ Deno.serve(async (req) => {
       const e = w + lngStep;
 
       if (tilesQueried > 0) await sleep(1100); // >= 1s entre deux requêtes
-      const nodes = await fetchTile(category, s, w, n, e, attempt);
+      const nodes = await fetchOverpass(buildCategoryQuery(category, s, w, n, e), attempt);
       tilesQueried++;
       totalReceived += nodes.length;
       console.log(`Tile ${t + 1}/${totalTiles}: ${nodes.length} nodes`);

@@ -17,7 +17,7 @@ import {
   signWaterPointPhotos,
 } from '@/data/waterPoints';
 import LazyWaterPointsMap from './LazyWaterPointsMap';
-import { OSM_IMPORT_CATEGORIES, OsmImportCategory, osmCategoryGrid, osmImportStorageKey, readAllOsmImportProgress, remainingOsmTiles, osmRetryDelay, osmTileStatus } from './osmImportProgress';
+import { OSM_IMPORT_CATEGORIES, OsmImportCategory, OSM_UNAVAILABLE_MESSAGE, nextOsmConsecutiveFailures, osmCategoryGrid, osmImportStorageKey, readAllOsmImportProgress, remainingOsmTiles, osmRetryDelay, osmTileStatus, shouldPauseOsmImport } from './osmImportProgress';
 import { Progress } from '@/components/ui/progress';
 
 type StatusFilter = WaterPointModeration | 'all';
@@ -125,6 +125,8 @@ const WaterPointsAdmin: React.FC = () => {
     const current = readAllOsmImportProgress()[cat];
     const progress = { ...current, completed: [...current.completed], failed: { ...current.failed } };
     progress.autoResume = true;
+    progress.pauseReason = null;
+    let consecutiveFailures = 0;
     const persist = () => {
       setProgressByCategory((prev) => ({ ...prev, [cat]: { ...progress, completed: [...progress.completed], failed: { ...progress.failed } } }));
       try { localStorage.setItem(osmImportStorageKey(cat), JSON.stringify(progress)); } catch { /* UI progress still works without storage. */ }
@@ -148,6 +150,7 @@ const WaterPointsAdmin: React.FC = () => {
           progress.currentTile = tile;
           persist();
           let succeeded = false;
+          let lastErrorCode: unknown;
           for (let attempt = 0; attempt < 3 && !stopImport.current; attempt++) {
             progress.requests++;
             const res = await supabase.functions.invoke('admin-import-osm-water-points', { body: { category: cat, grid: catGrid, tile_start: tile, attempt } });
@@ -158,6 +161,7 @@ const WaterPointsAdmin: React.FC = () => {
             }
             if (!res.error && data?.ok) {
               succeeded = true;
+              consecutiveFailures = nextOsmConsecutiveFailures(consecutiveFailures, true);
               progress.requestSuccesses++;
               progress.completed.push(tile);
               delete progress.failed[String(tile)];
@@ -168,16 +172,25 @@ const WaterPointsAdmin: React.FC = () => {
               break;
             }
             const status = context instanceof Response ? context.status : undefined;
-            progress.failed[String(tile)] = `${data?.error_code || (status ? `HTTP ${status}` : 'réseau')} : ${data?.error || res.error?.message || 'Erreur inconnue'}`;
+            lastErrorCode = data?.error_code || (status === 408 || status === 504 ? 'timeout' : status ? `HTTP ${status}` : 'network');
+            progress.failed[String(tile)] = `${lastErrorCode} : ${data?.error || res.error?.message || 'Erreur inconnue'}`;
             persist();
             if (status === 401 || status === 403 || data?.retryable === false) {
               throw new Error(progress.failed[String(tile)]);
             }
             if (attempt < 2) await wait(osmRetryDelay(attempt, data?.retry_after_ms ?? 0));
           }
+          if (!succeeded) {
+            consecutiveFailures = nextOsmConsecutiveFailures(consecutiveFailures, false, lastErrorCode);
+            if (shouldPauseOsmImport(consecutiveFailures)) {
+              stopImport.current = true;
+              progress.pauseReason = OSM_UNAVAILABLE_MESSAGE;
+            }
+          }
           progress.currentTile = null;
           persist();
-          if (!stopImport.current) await new Promise(r => setTimeout(r, 1100));
+          if (stopImport.current) break;
+          await new Promise(r => setTimeout(r, 1100));
         }
         if (!remainingOsmTiles(progress, catGrid).length) break;
         if (round < 3 && !stopImport.current) await wait(30000 * 2 ** round);
@@ -209,7 +222,7 @@ const WaterPointsAdmin: React.FC = () => {
         const progress = await importCategory(cat);
         const total = osmCategoryGrid(cat) ** 2;
         const label = OSM_IMPORT_CATEGORIES.find((x) => x.id === cat)?.label;
-        toast({ title: stopImport.current ? `${label} : import en pause` : Object.keys(progress.failed).length ? `${label} : import partiel` : `${label} : import terminé`, description: `${progress.completed.length}/${total} zones réussies, ${Object.keys(progress.failed).length} en échec. ${progress.created} créés, ${progress.updated} mis à jour.` });
+        toast({ title: stopImport.current ? `${label} : import en pause` : Object.keys(progress.failed).length ? `${label} : import partiel` : `${label} : import terminé`, description: `${progress.pauseReason ? `${progress.pauseReason}. ` : ''}${progress.completed.length}/${total} zones réussies, ${Object.keys(progress.failed).length} en échec. ${progress.created} créés, ${progress.updated} mis à jour.` });
         await load();
       }
     } catch (error) {
@@ -293,6 +306,7 @@ const WaterPointsAdmin: React.FC = () => {
         </div>
         {(importing || importProgress.requests > 0) && (
           <div role="status" className="text-sm text-muted-foreground space-y-2">
+            {importProgress.pauseReason && <p role="alert" className="font-medium text-destructive">{importProgress.pauseReason}</p>}
             <p>{importProgress.completed.length}/{grid ** 2} zones réussies ({Math.round(importProgress.completed.length / grid ** 2 * 100)} % du périmètre) · {Object.keys(importProgress.failed).length} zones en échec</p>
             <p>{importProgress.created} créés · {importProgress.updated} mis à jour · Succès des requêtes : {importProgress.requests ? Math.round(importProgress.requestSuccesses / importProgress.requests * 100) : 0} %</p>
             <Progress value={importProgress.completed.length / grid ** 2 * 100} aria-label="Secteurs OpenStreetMap traités" />
