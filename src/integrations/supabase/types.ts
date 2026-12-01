@@ -25,6 +25,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actif?: boolean
           commune: string
@@ -60,6 +61,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string | null
@@ -100,11 +102,12 @@ export type Database = {
           seo_description: string | null
           seo_title: string | null
           slug: string
-          sources: Json
+          sources: NonNullable<Json>
           status: string
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           content_md: string
@@ -118,7 +121,7 @@ export type Database = {
           seo_description?: string | null
           seo_title?: string | null
           slug: string
-          sources?: Json
+          sources?: NonNullable<Json>
           status?: string
           title: string
           updated_at?: string
@@ -136,7 +139,7 @@ export type Database = {
           seo_description?: string | null
           seo_title?: string | null
           slug?: string
-          sources?: Json
+          sources?: NonNullable<Json>
           status?: string
           title?: string
           updated_at?: string
@@ -153,6 +156,7 @@ export type Database = {
           status: string
           topic: string | null
         }
+        ComputedFields: never
         Insert: {
           article_id?: string | null
           created_at?: string
@@ -191,6 +195,7 @@ export type Database = {
           retailer_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand_name: string
           created_at?: string
@@ -235,6 +240,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avg_value?: number | null
           country_code: string
@@ -279,6 +285,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           coverage_state?: string | null
           created_at?: string
@@ -325,6 +332,7 @@ export type Database = {
           unit_volume_l: number | null
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           availability?: string | null
           brand: string
@@ -406,6 +414,7 @@ export type Database = {
           unit_volume_l: number | null
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           availability?: string | null
           brand: string
@@ -456,6 +465,7 @@ export type Database = {
           refreshed_at: string
           refreshed_by: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           refreshed_at?: string
@@ -478,6 +488,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           created_at?: string
@@ -502,16 +513,17 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          payload_json: Json
+          payload_json: NonNullable<Json>
           retailer_id: string
           run_id: string
           scraped_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          payload_json?: Json
+          payload_json?: NonNullable<Json>
           retailer_id: string
           run_id: string
           scraped_at?: string
@@ -520,7 +532,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          payload_json?: Json
+          payload_json?: NonNullable<Json>
           retailer_id?: string
           run_id?: string
           scraped_at?: string
@@ -554,6 +566,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain: string
@@ -597,6 +610,7 @@ export type Database = {
           type: string
           unknown_brands_count: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: Json | null
@@ -659,6 +673,7 @@ export type Database = {
           status: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           company_name: string
           contact_name: string
@@ -698,6 +713,7 @@ export type Database = {
           tag: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -736,6 +752,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -770,6 +787,7 @@ export type Database = {
           type: Database["public"]["Enums"]["water_point_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accessibilite?: string | null
           created_at?: string
@@ -815,6 +833,7 @@ export type Database = {
           type_signalement: Database["public"]["Enums"]["water_point_report_type"]
           water_point_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -865,21 +884,28 @@ export type Database = {
           unit_volume_l: number | null
           url: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
-      cleanup_old_rate_limits: { Args: never; Returns: undefined }
+      cleanup_old_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       distinct_price_brands: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           brand: string
         }[]
       }
       has_admin_role: { Args: { check_user_id: string }; Returns: boolean }
-      is_admin: { Args: never; Returns: boolean }
-      refresh_prices_view: { Args: never; Returns: undefined }
-      show_limit: { Args: never; Returns: number }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      refresh_prices_view: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       water_points_grid: {
         Args: {
