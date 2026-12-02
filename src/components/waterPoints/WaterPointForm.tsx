@@ -169,10 +169,13 @@ const WaterPointForm: React.FC<WaterPointFormProps> = ({ onSubmitted }) => {
           return;
         }
         const ext = photo.name.split('.').pop()?.toLowerCase() || 'jpg';
-        const key = `${crypto.randomUUID()}.${ext}`;
-        const { error: uploadError } = await supabase.storage
+        const { data: sessionData } = await supabase.auth.getUser();
+        const uid = sessionData.user?.id;
+        const key = `${uid ?? 'anonymous'}/${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = uid ? await supabase.storage
           .from(WATER_POINT_PHOTO_BUCKET)
-          .upload(key, photo, { contentType: photo.type });
+          .upload(key, photo, { contentType: photo.type })
+          : { error: new Error('Connexion requise pour envoyer une photo') };
         if (uploadError) {
           console.error('Water point photo upload error:', uploadError);
           toast({
