@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { trackEvent } from '@/utils/ga';
 
 export default function CrisisEauFinistereTeaser() {
-  return <section className="px-4 py-4" aria-labelledby="finistere-teaser-title">
+  return <section className="px-4 py-4 bg-sky-50" aria-labelledby="finistere-teaser-title">
     <div className="container mx-auto max-w-4xl">
       <Card className="border-[hsl(var(--warning)/0.4)] bg-[hsl(var(--warning)/0.06)]">
         <CardContent className="p-5 flex flex-col sm:flex-row items-start gap-4">
