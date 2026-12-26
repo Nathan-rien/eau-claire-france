@@ -1,19 +1,87 @@
-# Import OSM Zone d'Eau : correctif après diagnostic
+# Page « Prix de l'eau du robinet » (/prix-eau-robinet)
 
-## Faits constatés (lecture seule)
-- Aucun log ni aucun appel HTTP enregistré pour admin-import-osm-water-points sur les 2 dernières heures.
-- Overpass, testé depuis le serveur de travail (petit rectangle autour de Brest) : aucune réponse en 30 s sur overpass-api.de et overpass.kumi.systems ; /api/status répond 406 sans User-Agent et 502 avec.
-- La fonction coupe chaque appel Overpass au bout de 10 s : chaque zone finit donc en erreur `timeout`, quelle que soit sa densité.
-- Le corps envoyé par l'admin (category, grid, tile_start, attempt) correspond à ce que lit index.ts ; bbox n'est pas envoyé (France par défaut).
+## Objectif
+Nouvelle page FR, entrée « Prix de l'eau du robinet » dans le menu Prix, distincte de /prix-eaux (bouteilles), qui ne change pas. Données : open data SISPEA (OFB), Licence Ouverte, millésime 2024.
 
-## Étapes
-1. Vérifier d'abord la version déployée : appeler la fonction une fois comme admin et lire ses logs. Si rien n'arrive, la redéployer.
-2. Lancer les appels Overpass en POST (`data=` dans le corps) plutôt qu'en GET avec un Content-Type erroné, et utiliser le User-Agent `infoeau.fr water-points import/1.1 (+https://infoeau.fr)`.
-3. Ajouter un troisième serveur de secours (overpass.private.coffee) et changer de serveur à chaque nouvelle tentative.
-4. Faire passer le délai à 20 s côté Overpass (`[timeout:20]`) et à 25 s côté fonction.
-5. Dans l'admin, si 5 zones de suite échouent en `timeout` ou `network`, mettre l'import en pause avec le message « OpenStreetMap ne répond pas, réessayez plus tard » au lieu d'enchaîner les 256 zones.
-6. Ajouter des tests sur l'alternance des serveurs et sur la mise en pause.
+## Faits vérifiés sur les fichiers 2024 (téléchargés et lus)
+Les 7 fichiers ont été récupérés (HTTP 200) depuis `https://www.services.eaufrance.fr/documents/<dossier>/<fichier>` :
 
-## Détails techniques
-- Fichiers : supabase/functions/admin-import-osm-water-points/index.ts et categories.ts, src/components/waterPoints/WaterPointsAdmin.tsx et osmImportProgress.ts.
-- Aucune modification de la base ni de la grille.
+| Fichier | Dossier | Contenu utile |
+|---|---|---|
+| tarifs_AEP_2024.xls, tarifs_AC_2024.xls | tarifsDescriptions | feuilles « Détail tarifaire » (1 ligne par service) et « Zones tarifaires » (1 ligne par commune × service) |
+| CompositionCommunaleServices_AEP/AC_2024.zip (xlsx) | serviceMembers | commune × service, avec opérateur |
+| SISPEA_FR_2024_AEP/AC.zip (xls 41-48 Mo) | openData | tous les indicateurs + dictionnaire ; non nécessaire à la page |
+| Collectivité_Compétences_2024.zip | collectivityDescriptions | liste des collectivités ; non nécessaire à la page |
+
+Colonnes réelles retenues :
+- Détail tarifaire : `DPT du siège de la coll.`, `Id SISPEA de la collectivité`, `Nom collectivité`, `Type collectivité`, `Id SISPEA de l'entité de gestion`, `Nom de l'entité de gestion`, `Mode de gestion`, `Pop de l'entité de gestion sans double compte`, `Statut`, `D102.0` (eau potable) / `D204.0` (assainissement) = prix TTC au m³ pour 120 m³, `VP.177` / `VP.178` / `VP.179` (facture 120 m³ : part délégataire HT, part collectivité HT, taxes et redevances), `VP.190` / `VP.191` (parts fixes annuelles), `VP.213` (TVA), tranches 1 à 10.
+- Zones tarifaires : `DPT de la commune`, `Nom de la commune adhérente`, `Code INSEE de la commune adhérente`, `Population de la commune`, `Type d'adhésion`, identifiant et nom du service, `Zone tarifaire 1..5` + `Tarif zone tarifaire 1..5`.
+- Composition communale : mêmes clés + `Secteur desservi`, `Type du mode de gestion`, `Statut de l'opérateur`, `Nom de l'opérateur`, dates de début et de fin du mode de gestion.
+
+Réponses aux trois questions :
+- Nom de l'opérateur : oui, par service (composition communale et feuille « Entités de gestion »). Absent des fichiers tarifs. En eau potable, 16 672 lignes en délégation sur 19 339 ont un nom (SAUR, VEOLIA, SUEZ en tête) ; le reste est vide.
+- Code INSEE : oui. Texte à 5 caractères dans les fichiers tarifs (`01233`, `2A279`, `97133`). Nombre sans zéro initial dans la composition (`1001`), à recompléter à l'import.
+- Communes à plusieurs services : une ligne par couple commune × service, sans arbitrage. Eau potable : 33 855 communes avec tarif, 1 680 ont plusieurs lignes, dont 1 588 avec des tarifs différents. Assainissement : 23 049 communes, 755 à plusieurs lignes, 672 avec tarifs différents. `Secteur desservi` n'est renseigné que sur 1 750 lignes (eau potable).
+
+Autres constats :
+- 22 677 communes ont un tarif eau potable et un tarif assainissement ; 21 036 ont un tarif unique de chaque côté. 11 178 communes n'ont qu'un tarif eau potable.
+- Prix renseigné pour 8 349 services d'eau potable sur 9 605 et 8 343 services d'assainissement sur 11 100.
+- Statut majoritaire : « Publié non vérifié » ; 13 services seulement sont « Confirmé / publié ».
+- Valeurs suspectes présentes dans la source : 18 prix à 0 et 9 supérieurs à 10 €/m³ en eau potable (28 et 13 en assainissement).
+- Le prix de l'exercice 2024 est celui de la facture au 1er janvier 2025 (définition SISPEA).
+- Les fichiers sont régénérés chaque week-end ; chaque fichier porte sa date de jeu de données.
+- Aucun code postal, aucune coordonnée et aucun code région dans SISPEA.
+
+Non vérifié : accès à geo.api.gouv.fr pour les codes postaux, coordonnées et régions ; fond de carte départemental déjà présent dans le projet ; hypothèse de consommation par personne du calculateur existant.
+
+## Règles d'affichage
+- Prix total = eau potable + assainissement collectif, uniquement si la commune a un tarif unique de chaque côté.
+- Plusieurs services ou tarifs différents : aucune moyenne. Liste des services (nom, secteur si renseigné, prix) et fourchette « de X à Y selon le secteur ».
+- Assainissement absent : prix eau potable seul, « Assainissement collectif : non renseigné », pas de total.
+- Mode de gestion et opérateur affichés par service ; « non renseigné » si vide.
+- Facture annuelle = prix total × 120 m³, présentée comme facture de référence 120 m³.
+- Estimation par nombre de personnes = prix au m³ × volume estimé, encadrée « Estimation », avec l'hypothèse de volume affichée et la limite (la part fixe fait varier le prix réel au m³).
+- Mentions fixes : millésime 2024, « tarifs au 1er janvier 2025 », statut de la donnée, date du jeu de données, source SISPEA – OFB, Licence Ouverte.
+- Comparaisons département / France et bloc Régions : moyennes pondérées par la population, calculées par InfoEau à partir des lignes SISPEA et libellées comme telles, avec le nombre de communes couvertes. Ce ne sont pas les chiffres officiels de l'observatoire.
+- Communes voisines : les communes les plus proches à vol d'oiseau, libellées « communes proches ».
+
+## Schéma Supabase (lecture publique seule)
+- `tap_water_services` : année, compétence (eau potable / assainissement), id service, collectivité (id, nom, type), nom du service, département du siège, mode de gestion, statut et nom de l'opérateur, population, prix TTC/m³, composantes de la facture 120 m³, parts fixes, statut de la donnée. Clé : année + compétence + id service.
+- `tap_water_commune_services` : année, compétence, code INSEE, id service, type d'adhésion, secteur desservi, libellé et tarif de chaque zone tarifaire. Clé : année + compétence + INSEE + id service.
+- `tap_water_communes` : année, code INSEE, nom, département, région, population, codes postaux, latitude, longitude, nombre de services et prix min / max par compétence, prix total si unique. Table de recherche pré-calculée.
+- `tap_water_aggregates` : année, niveau (France, région, département, mode de gestion), code, prix moyens pondérés, nombre de communes et de services, population couverte.
+- `tap_water_imports` : année, fichier, date du jeu de données, nombre de lignes, statut, horodatage.
+- Chaque table : GRANT SELECT à anon et authenticated, GRANT ALL à service_role, RLS activée, une seule policy SELECT publique, aucune policy d'écriture. Index sur code INSEE, nom (trigramme, extension déjà présente), codes postaux, département.
+- Deux RPC en lecture : recherche de commune (nom ou code postal) et communes proches (distance sur latitude / longitude).
+- Volume : environ 20 000 services, 65 000 liens, 35 000 communes, 150 agrégats.
+
+## Import annuel rejouable
+- Script `scripts/import-sispea.ts`, paramètre année, exécuté hors navigateur avec la clé service en variable d'environnement (jamais côté client). Les fichiers de 14 à 18 Mo sont trop lourds pour une Edge Function.
+- Étapes : téléchargement des 4 fichiers (tarifs et composition, eau potable et assainissement) → lecture → normalisation INSEE → jointure opérateur par id de service → enrichissement codes postaux, coordonnées, région → upsert par clés → suppression des lignes de l'année absentes du nouveau jeu → recalcul des agrégats → ligne dans `tap_water_imports`.
+- Rejouable sans doublon ; un échec en cours laisse le millésime précédent intact (bascule en fin d'import).
+- Contrôles avant écriture : colonnes attendues présentes, nombre de lignes dans une plage attendue, sinon arrêt.
+- Valeurs à 0 ou supérieures à 10 €/m³ : conservées et affichées telles quelles, exclues des moyennes et signalées.
+- Premier import lancé en build après validation de la migration ; ensuite un lancement manuel par an (workflow GitHub Actions à déclenchement manuel, comme le scraping des prix).
+- Test du script sur un extrait des vrais fichiers : multi-services, INSEE corses et outre-mer, valeurs vides.
+
+## Page et intégration
+- `src/pages/PrixEauRobinet.tsx`, route `/prix-eau-robinet` dans `App.tsx`, FR uniquement (pas d'entrée dans `i18nRoutes.ts`, pas de hreflang).
+- Menu Prix : entrée dans `Header.tsx` et `Navigation.tsx`.
+- `SEOHead` + entrée `seoData.ts`, canonical `/prix-eau-robinet`. Commune choisie portée par un paramètre d'URL avec canonical inchangé : aucune page indexable par commune.
+- `scripts/routes.ts` : une entrée dans `staticEntries` (sitemap et prérendu). Ligne dans `public/llms.txt`.
+- Bloc 1 : recherche, fiche commune, comparaison, communes proches, estimation.
+- Bloc 2 « Régions » : chiffres nationaux, carte par département, classement, régie contre délégation (nombre de services, population, prix moyen pondéré).
+- Mobile : cibles de 44 px, tableaux en défilement horizontal, hauteurs réservées pour éviter tout décalage.
+- Aucun changement sur /prix-eaux.
+
+## Lots
+1. Migration (5 tables, RLS, index, RPC) + script d'import + premier import 2024 + contrôle des volumes contre les chiffres ci-dessus.
+2. Page : recherche et fiche commune, états « non renseigné », multi-services, estimation ; route, menu, SEO, sitemap, prérendu ; tests des règles de calcul.
+3. Bloc Régions : agrégats, classement, régie contre délégation, carte.
+4. Communes proches et workflow d'import annuel.
+
+## À valider
+- Moyennes département / France calculées par InfoEau (pondérées population) plutôt que les chiffres publiés par l'observatoire.
+- Traitement des valeurs à 0 et supérieures à 10 €/m³.
+- Affichage du nom de l'opérateur (Veolia, Suez, Saur…) sur la fiche commune.
+- « Communes proches » par distance, faute de données de contiguïté.
