@@ -34,3 +34,9 @@
 - [x] Différer Ondine, les actualités et la surveillance sécurité, en réservant la hauteur du bandeau.
 - [x] Vérifier 3 tests, compilation automatique OK, parcours mobile/bureau et Lighthouse après modification (CLS 0, TBT réduit, LCP non amélioré).
 - [ ] Contrôler l’artefact HTML prérendu de production et le résultat de typage distinct : artefact dist et rapport de typage non exposés dans cet environnement ; H1, FAQ, 21 liens marques et 5 liens régions vérifiés dans le HTML rendu local.
+
+## Prix de l'eau du robinet (/prix-eau-robinet)
+- [x] Lot 1 — tables, script d'import SISPEA, premier import 2024 (20 705 services, 70 445 liens, 34 891 communes, 101 moyennes départementales).
+- [ ] Lot 2 — page, recherche et fiche commune, route, menu, SEO, sitemap : en attente du feu vert.
+- [ ] Lot 3 — bloc Régions avec les chiffres officiels France / régions de l'observatoire : en attente du feu vert.
+- [ ] Lot 4 — communes proches à l'écran et lancement annuel de l'import : en attente du feu vert.

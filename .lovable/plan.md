@@ -42,7 +42,9 @@ Non vérifié : accès à geo.api.gouv.fr pour les codes postaux, coordonnées e
 - Facture annuelle = prix total × 120 m³, présentée comme facture de référence 120 m³.
 - Estimation par nombre de personnes = prix au m³ × volume estimé, encadrée « Estimation », avec l'hypothèse de volume affichée et la limite (la part fixe fait varier le prix réel au m³).
 - Mentions fixes : millésime 2024, « tarifs au 1er janvier 2025 », statut de la donnée, date du jeu de données, source SISPEA – OFB, Licence Ouverte.
-- Comparaisons département / France et bloc Régions : moyennes pondérées par la population, calculées par InfoEau à partir des lignes SISPEA et libellées comme telles, avec le nombre de communes couvertes. Ce ne sont pas les chiffres officiels de l'observatoire.
+- France et régions : chiffres officiels publiés par l'observatoire SISPEA, avec leur source ; aucun recalcul. Seules les moyennes départementales sont calculées par InfoEau (pondérées par la population, libellées comme telles, avec le nombre de communes couvertes).
+- Prix à 0 : traité comme « non renseigné » (valeur brute et indicateur d'anomalie conservés). Prix supérieur à 10 €/m³ : affiché avec alerte, exclu des moyennes.
+- Opérateur : affiché avec l'année de la donnée et les dates du mode de gestion si présentes.
 - Communes voisines : les communes les plus proches à vol d'oiseau, libellées « communes proches ».
 
 ## Schéma Supabase (lecture publique seule)
@@ -58,9 +60,8 @@ Non vérifié : accès à geo.api.gouv.fr pour les codes postaux, coordonnées e
 ## Import annuel rejouable
 - Script `scripts/import-sispea.ts`, paramètre année, exécuté hors navigateur avec la clé service en variable d'environnement (jamais côté client). Les fichiers de 14 à 18 Mo sont trop lourds pour une Edge Function.
 - Étapes : téléchargement des 4 fichiers (tarifs et composition, eau potable et assainissement) → lecture → normalisation INSEE → jointure opérateur par id de service → enrichissement codes postaux, coordonnées, région → upsert par clés → suppression des lignes de l'année absentes du nouveau jeu → recalcul des agrégats → ligne dans `tap_water_imports`.
-- Rejouable sans doublon ; un échec en cours laisse le millésime précédent intact (bascule en fin d'import).
+- Rejouable sans doublon (mise à jour par clés, lignes périmées retirées en fin d'import). Écriture uniquement par la fonction serveur `admin-import-sispea` (clé service ou administrateur connecté).
 - Contrôles avant écriture : colonnes attendues présentes, nombre de lignes dans une plage attendue, sinon arrêt.
-- Valeurs à 0 ou supérieures à 10 €/m³ : conservées et affichées telles quelles, exclues des moyennes et signalées.
 - Premier import lancé en build après validation de la migration ; ensuite un lancement manuel par an (workflow GitHub Actions à déclenchement manuel, comme le scraping des prix).
 - Test du script sur un extrait des vrais fichiers : multi-services, INSEE corses et outre-mer, valeurs vides.
 
@@ -80,8 +81,12 @@ Non vérifié : accès à geo.api.gouv.fr pour les codes postaux, coordonnées e
 3. Bloc Régions : agrégats, classement, régie contre délégation, carte.
 4. Communes proches et workflow d'import annuel.
 
-## À valider
-- Moyennes département / France calculées par InfoEau (pondérées population) plutôt que les chiffres publiés par l'observatoire.
-- Traitement des valeurs à 0 et supérieures à 10 €/m³.
-- Affichage du nom de l'opérateur (Veolia, Suez, Saur…) sur la fiche commune.
-- « Communes proches » par distance, faute de données de contiguïté.
+## Arbitrages validés
+- France et régions : chiffres officiels SISPEA ; moyennes départementales seules calculées par InfoEau.
+- Prix à 0 : non renseigné ; prix supérieur à 10 €/m³ : alerte, hors moyennes.
+- Opérateur stocké et affiché avec l'année et les dates du mode de gestion.
+- Communes proches par distance.
+
+## État
+- Lot 1 fait : 5 tables, 2 fonctions de lecture, script `scripts/import-sispea.ts`, import 2024 chargé (20 705 services, 70 445 liens, 34 891 communes, 101 moyennes départementales).
+- Reste : lots 2 à 4. Les chiffres officiels France / régions restent à charger depuis la publication de l'observatoire (lot 3).
