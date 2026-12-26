@@ -59,6 +59,7 @@ Permettre à chaque citoyen de connaître la qualité de l'eau qu'il boit, qu'el
 
 ### Pages associées
 - `/prix-eaux` : vue d'ensemble des prix par marque et enseigne
+- `/prix-eau-robinet` : prix de l'eau du robinet par commune (eau potable et assainissement collectif, €/m³ TTC), données SISPEA – OFB 2024
 - `/comparateur-prix` : comparateur interactif entre enseignes pour une même marque
 - `/cours-eau` : graphique d'évolution historique des prix (eau robinet vs bouteille, données INSEE)
 - `/marque/:slug` : fiche prix détaillée par marque (ex: `/marque/evian` affiche tous les formats et prix par enseigne)

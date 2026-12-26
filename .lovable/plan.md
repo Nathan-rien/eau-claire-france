@@ -89,4 +89,6 @@ Non vérifié : accès à geo.api.gouv.fr pour les codes postaux, coordonnées e
 
 ## État
 - Lot 1 fait : 5 tables, 2 fonctions de lecture, script `scripts/import-sispea.ts`, import 2024 chargé (20 705 services, 70 445 liens, 34 891 communes, 101 moyennes départementales).
-- Reste : lots 2 à 4. Les chiffres officiels France / régions restent à charger depuis la publication de l'observatoire (lot 3).
+- Lot 2 fait (aperçu, non publié) : page `/prix-eau-robinet`, recherche, fiche commune, comparaison département / France, estimation, communes proches, menu Prix (FR), SEO, sitemap, llms.txt, tests des règles. Signature ponctuelle retirée de `admin-import-sispea`.
+- Règles ajoutées au lot 2 : prix total unique seulement si tous les services et secteurs ont un prix ; sinon « certains secteurs non renseignés ». Zones tarifaires différentes d'un même service = plusieurs tarifs. France : 2,50 / 2,39 / 4,89 €/m³ (rapport national SISPEA, données 2024).
+- Reste : lot 3 (bloc Régions) et lancement annuel de l'import.

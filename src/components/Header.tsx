@@ -23,7 +23,7 @@ interface NavItem {
 const Header = () => {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { isEurope } = useRegion();
 
   const mapsItems: NavItem[] = isEurope
@@ -51,6 +51,8 @@ const Header = () => {
       ]
     : [
         { href: '/prix-eaux', label: 'Comparateur de prix' },
+        // Page en français uniquement
+        ...(language === 'fr' ? [{ href: '/prix-eau-robinet', label: "Prix de l'eau du robinet" }] : []),
         { href: '/cours-eau', label: "Cours de l'eau" },
       ];
 
@@ -106,6 +108,7 @@ const Header = () => {
     '/parcours-eau': CloudRain,
     '/parcours-eau-bouteille': Wine,
     '/prix-eaux': ShoppingCart,
+    '/prix-eau-robinet': Droplets,
     '/cours-eau': TrendingUp,
     '/prix-eaux-europe': ShoppingCart,
     '/diagnostic': Stethoscope,

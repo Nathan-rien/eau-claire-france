@@ -6,7 +6,88 @@
     <atom:link href="https://infoeau.fr/lettre-de-leau/rss.xml" rel="self" type="application/rss+xml" />
     <description>Actualités, scandales, réglementation et enquêtes sur la qualité de l'eau en France.</description>
     <language>fr-FR</language>
-    <lastBuildDate>Wed, 11 Nov 2026 07:25:09 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 10:41:52 GMT</lastBuildDate>
+    <item>
+      <title>Eau du robinet : entre seuils contestés et quête de transparence</title>
+      <link>https://infoeau.fr/lettre-de-leau/eau-robinet-pesticides-transparence-dans-mon-eau</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/eau-robinet-pesticides-transparence-dans-mon-eau</guid>
+      <pubDate>Mon, 21 Dec 2026 16:45:31 GMT</pubDate>
+      <category>qualite</category>
+      <description>Tandis que 1,8 million de Français consomment officiellement une eau dépassant les seuils de pesticides, le déclassement récent de plusieurs métabolites suscite l&apos;inquiétude et dope le succès des plateformes citoyennes de contrôle.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-21/eau-robinet-pesticides-transparence-dans-mon-eau-1797871530455.png" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Eau potable en Martinique : le scandale des défaillances du réseau dénoncé</title>
+      <link>https://infoeau.fr/lettre-de-leau/eau-potable-martinique-scandale-reseau-defaillant</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/eau-potable-martinique-scandale-reseau-defaillant</guid>
+      <pubDate>Fri, 18 Dec 2026 19:39:10 GMT</pubDate>
+      <category>scandale</category>
+      <description>Privations récurrentes d&apos;eau potable en Martinique et alertes sur la gestion sanitaire des ressources : la défaillance des services publics et l&apos;inaction de l&apos;État face aux réseaux et aux pollutions suscitent de vives réactions politiques et associatives.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-18/eau-potable-martinique-scandale-reseau-defaillant-1797622749324.png" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Pollution de l&apos;eau : la France condamnée et accusée d&apos;opacité</title>
+      <link>https://infoeau.fr/lettre-de-leau/pollution-eau-potable-france-condamnation-invisibilisation</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/pollution-eau-potable-france-condamnation-invisibilisation</guid>
+      <pubDate>Fri, 18 Dec 2026 19:39:10 GMT</pubDate>
+      <category>scandale</category>
+      <description>Entre une condamnation historique par la justice européenne pour des taux excessifs de nitrates et les révélations de Générations Futures sur l&apos;invisibilisation des pesticides, la gestion sanitaire de l&apos;eau potable en France traverse une crise de transparence sans précédent.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-18/pollution-eau-potable-france-condamnation-invisibilisation-1797622748826.png" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Eaux en bouteille : quand l&apos;État a couvert les traitements illégaux de Nestlé</title>
+      <link>https://infoeau.fr/lettre-de-leau/scandale-nestle-eaux-en-bouteille-etat-dissimulation</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/scandale-nestle-eaux-en-bouteille-etat-dissimulation</guid>
+      <pubDate>Fri, 18 Dec 2026 19:38:57 GMT</pubDate>
+      <category>scandale</category>
+      <description>Pendant des années, Nestlé Waters a soumis ses marques Perrier, Vittel et Contrex à des traitements interdits. Entre révélations de presse, amende négociée et rapport cinglant du Sénat, retour sur un scandale industriel et politique.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-18/scandale-nestle-eaux-en-bouteille-etat-dissimulation-1797622734585.png" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Eau du robinet dans les Hauts-de-France : le débat sur les micropolluants</title>
+      <link>https://infoeau.fr/lettre-de-leau/eau-robinet-hauts-de-france-pesticides-perchlorates</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/eau-robinet-hauts-de-france-pesticides-perchlorates</guid>
+      <pubDate>Tue, 15 Dec 2026 03:24:37 GMT</pubDate>
+      <category>qualite</category>
+      <description>Entre conformité aux seuils de l&apos;ARS et alertes des associations sur les effets à faible dose, une enquête relance les interrogations sur la qualité de l&apos;eau potable dans les Hauts-de-France.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-15/eau-robinet-hauts-de-france-pesticides-perchlorates-1797305075735.png" type="image/jpeg" />
+    </item>
+    <item>
+      <title>Pollution de l&apos;eau à Inchy-en-Artois : le choc d&apos;un record au fluopyram</title>
+      <link>https://infoeau.fr/lettre-de-leau/inchy-en-artois-record-pollution-fluopyram-pfas</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/inchy-en-artois-record-pollution-fluopyram-pfas</guid>
+      <pubDate>Mon, 07 Dec 2026 20:39:48 GMT</pubDate>
+      <category>scandale</category>
+      <description>À Inchy-en-Artois, les analyses de l&apos;eau ont révélé des taux de fluopyram 17 fois supérieurs aux limites réglementaires. Entre manque de précaution et facture salée pour les usagers, retour sur une découverte alarmante.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-07/inchy-en-artois-record-pollution-fluopyram-pfas-1796675987113.png" type="image/jpeg" />
+    </item>
+    <item>
+      <title>PFAS dans l&apos;eau potable : l&apos;onde de choc du scandale d&apos;Arthon dans l&apos;Indre</title>
+      <link>https://infoeau.fr/lettre-de-leau/pfas-eau-potable-arthon-indre-pollution</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/pfas-eau-potable-arthon-indre-pollution</guid>
+      <pubDate>Mon, 30 Nov 2026 20:05:48 GMT</pubDate>
+      <category>scandale</category>
+      <description>Dans l’Indre, les rejets d’une usine de moquette révèlent une contamination record aux PFAS touchant les sols agricoles, les rivières et l’eau potable. Retour sur une crise sanitaire majeure.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-11-30/pfas-eau-potable-arthon-indre-pollution-1796069147056.png" type="image/jpeg" />
+    </item>
+    <item>
+      <title>PFAS dans l&apos;eau du robinet : ce que change le contrôle obligatoire en 2026</title>
+      <link>https://infoeau.fr/lettre-de-leau/pfas-eau-du-robinet-normes-controles-2026</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/pfas-eau-du-robinet-normes-controles-2026</guid>
+      <pubDate>Mon, 23 Nov 2026 19:07:36 GMT</pubDate>
+      <category>reglementation</category>
+      <description>Depuis janvier 2026, les ARS traquent 20 polluants éternels dans l&apos;eau potable partout en France, avec une limite stricte de 0,1 µg/L. Décryptage des obligations, des seuils et des recours.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-11-23/pfas-eau-du-robinet-normes-controles-2026-1795460855919.png" type="image/jpeg" />
+    </item>
+    <item>
+      <title>PFAS dans l&apos;eau potable : la carte de France des communes contaminées</title>
+      <link>https://infoeau.fr/lettre-de-leau/carte-pfas-eau-robinet-bilan-communes</link>
+      <guid isPermaLink="true">https://infoeau.fr/lettre-de-leau/carte-pfas-eau-robinet-bilan-communes</guid>
+      <pubDate>Mon, 16 Nov 2026 16:53:55 GMT</pubDate>
+      <category>qualite</category>
+      <description>Le bilan officiel arrêté à la mi-novembre 2026 révèle l&apos;ampleur de la présence des PFAS dans l&apos;eau du robinet : 490 communes sont en alerte et 20 dépassent le seuil réglementaire.</description>
+      <enclosure url="https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-11-16/carte-pfas-eau-robinet-bilan-communes-1794848034398.png" type="image/jpeg" />
+    </item>
     <item>
       <title>Pesticides dans l&apos;eau potable : les filtres face au défi de la pollution</title>
       <link>https://infoeau.fr/lettre-de-leau/pesticides-eau-potable-filtres-solutions-pollution</link>

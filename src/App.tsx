@@ -21,6 +21,7 @@ const NewsTicker = React.lazy(() => import("@/components/NewsTicker"));
 
 // Lazy load all pages for code splitting
 const Index = React.lazy(() => import("./pages/Index"));
+const PrixEauRobinet = React.lazy(() => import("./pages/PrixEauRobinet"));
 const Carte = React.lazy(() => import("./pages/Carte"));
 const CartePolluants = React.lazy(() => import("./pages/CartePolluants"));
 const SourcesEau = React.lazy(() => import("./pages/SourcesEau"));
@@ -128,6 +129,7 @@ const appRoutes = (p: string) => (
                 <Route path={`${p}/accessibilite`} element={<Accessibilite />} />
                 <Route path={`${p}/open-data`} element={<OpenData />} />
                 <Route path={`${p}/prix-eaux`} element={<PrixEaux />} />
+                {!p && <Route path="/prix-eau-robinet" element={<PrixEauRobinet />} />}
                 
                 <Route path={`${p}/marques`} element={<Marques />} />
                 <Route path={`${p}/marque/:slug`} element={<MarquePrix />} />

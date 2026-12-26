@@ -336,6 +336,21 @@ export const seoData = {
   },
 
 
+  prixEauRobinet: {
+    title: "Prix de l'eau du robinet par commune : prix au m³ 2024 | InfoEau",
+    description: "Prix de l'eau du robinet dans votre commune : eau potable et assainissement collectif au m³, comparaison au département et à la France. Données SISPEA 2024.",
+    keywords: "prix eau robinet, prix m3 eau, prix eau commune, facture eau 120 m3, prix assainissement collectif, SISPEA",
+    canonical: "/prix-eau-robinet",
+    schemaData: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Prix de l'eau du robinet par commune",
+      "description": "Prix TTC au m³ de l'eau potable et de l'assainissement collectif par commune, données SISPEA 2024",
+      "url": "https://infoeau.fr/prix-eau-robinet",
+      "inLanguage": "fr-FR"
+    }
+  },
+
   coursEau: {
     title: "Cours de l'eau - Évolution des prix eau bouteille & robinet",
     description: "Suivez l'évolution historique des prix de l'eau en bouteille et du robinet en France depuis 2010. Graphiques interactifs, facteurs explicatifs et statistiques clés.",

@@ -26,7 +26,7 @@ interface NavItem {
 const Navigation = () => {
   const location = useLocation();
   const { isEurope } = useRegion();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const mapsItems: NavItem[] = isEurope
     ? [
@@ -53,6 +53,8 @@ const Navigation = () => {
       ]
     : [
         { href: '/prix-eaux', label: 'Comparateur de prix' },
+        // Page en français uniquement
+        ...(language === 'fr' ? [{ href: '/prix-eau-robinet', label: "Prix de l'eau du robinet" }] : []),
         { href: '/cours-eau', label: "Cours de l'eau" },
       ];
 

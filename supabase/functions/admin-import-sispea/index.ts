@@ -4,10 +4,6 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.23.8';
 
-// Clé publique de signature d'un import ponctuel. Vide = désactivée (cas normal).
-const BOOTSTRAP_PUBLIC_KEY = '';
-const SIGNATURE_MAX_AGE_MS = 10 * 60 * 1000;
-
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
@@ -72,23 +68,6 @@ const Body = z.discriminatedUnion('op', [
   }),
 ]);
 
-const b64ToBytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-
-async function signedByBootstrapKey(req: Request, rawBody: string): Promise<boolean> {
-  if (!BOOTSTRAP_PUBLIC_KEY) return false;
-  const sig = req.headers.get('x-sispea-signature');
-  const ts = req.headers.get('x-sispea-ts');
-  if (!sig || !ts) return false;
-  const age = Math.abs(Date.now() - Number(ts));
-  if (!Number.isFinite(age) || age > SIGNATURE_MAX_AGE_MS) return false;
-  try {
-    const key = await crypto.subtle.importKey('raw', b64ToBytes(BOOTSTRAP_PUBLIC_KEY), { name: 'Ed25519' }, false, ['verify']);
-    return await crypto.subtle.verify({ name: 'Ed25519' }, key, b64ToBytes(sig), new TextEncoder().encode(`${ts}.${rawBody}`));
-  } catch {
-    return false;
-  }
-}
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
@@ -101,23 +80,17 @@ Deno.serve(async (req) => {
   const rawBody = await req.text();
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
-  // --- Appelant autorisé : clé service (tâche serveur), administrateur connecté, ou signature du premier import ---
-  let authorized = await signedByBootstrapKey(req, rawBody);
-  if (!authorized) {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) return json({ ok: false, error: 'Unauthorized' }, 401);
-    const token = authHeader.slice(7);
-    if (token === SERVICE_KEY) {
-      authorized = true;
-    } else {
-      const authClient = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: authHeader } } });
-      const { data, error } = await authClient.auth.getClaims(token);
-      if (error || !data?.claims?.sub) return json({ ok: false, error: 'Unauthorized' }, 401);
-      const { data: isAdmin, error: roleError } = await admin.rpc('has_admin_role', { check_user_id: data.claims.sub });
-      if (roleError) return json({ ok: false, error: 'Role check failed' }, 500);
-      if (!isAdmin) return json({ ok: false, error: 'Forbidden' }, 403);
-      authorized = true;
-    }
+  // --- Appelant autorisé : clé service (tâche serveur) ou administrateur connecté ---
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader?.startsWith('Bearer ')) return json({ ok: false, error: 'Unauthorized' }, 401);
+  const token = authHeader.slice(7);
+  if (token !== SERVICE_KEY) {
+    const authClient = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: authHeader } } });
+    const { data, error } = await authClient.auth.getClaims(token);
+    if (error || !data?.claims?.sub) return json({ ok: false, error: 'Unauthorized' }, 401);
+    const { data: isAdmin, error: roleError } = await admin.rpc('has_admin_role', { check_user_id: data.claims.sub });
+    if (roleError) return json({ ok: false, error: 'Role check failed' }, 500);
+    if (!isAdmin) return json({ ok: false, error: 'Forbidden' }, 403);
   }
 
   let parsedJson: unknown;

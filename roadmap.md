@@ -37,6 +37,6 @@
 
 ## Prix de l'eau du robinet (/prix-eau-robinet)
 - [x] Lot 1 — tables, script d'import SISPEA, premier import 2024 (20 705 services, 70 445 liens, 34 891 communes, 101 moyennes départementales).
-- [ ] Lot 2 — page, recherche et fiche commune, route, menu, SEO, sitemap : en attente du feu vert.
+- [x] Lot 2 — page, recherche et fiche commune, comparaison, estimation, communes proches, route, menu, SEO, sitemap, llms.txt ; 11 tests des règles ; vérifié en aperçu, non publié.
 - [ ] Lot 3 — bloc Régions avec les chiffres officiels France / régions de l'observatoire : en attente du feu vert.
-- [ ] Lot 4 — communes proches à l'écran et lancement annuel de l'import : en attente du feu vert.
+- [ ] Lot 4 — lancement annuel de l'import : en attente du feu vert (communes proches déjà à l'écran).

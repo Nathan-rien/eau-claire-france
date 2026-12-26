@@ -9,7 +9,7 @@
  * lus dans l'environnement : aucun secret dans le dépôt.
  * Aucune donnée n'est inventée : une valeur absente de la source reste vide.
  */
-import { createHash, createPrivateKey, randomUUID, sign } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -289,15 +289,9 @@ const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 const ENDPOINT = `${SUPABASE_URL}/functions/v1/admin-import-sispea`;
 const PUBLISHABLE = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-function authHeaders(body: string): Record<string, string> {
+function authHeaders(): Record<string, string> {
   const bearer = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SISPEA_ADMIN_JWT;
   if (bearer) return { Authorization: `Bearer ${bearer}` };
-  const keyFile = process.env.SISPEA_SIGNING_KEY_FILE;
-  if (keyFile) {
-    const ts = String(Date.now());
-    const signature = sign(null, Buffer.from(`${ts}.${body}`), createPrivateKey(readFileSync(keyFile))).toString("base64");
-    return { "x-sispea-ts": ts, "x-sispea-signature": signature };
-  }
   throw new Error("Aucun identifiant serveur : définir SUPABASE_SERVICE_ROLE_KEY ou SISPEA_ADMIN_JWT dans l'environnement.");
 }
 
@@ -307,7 +301,7 @@ async function post(payload: unknown): Promise<any> {
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(PUBLISHABLE ? { apikey: PUBLISHABLE } : {}), ...authHeaders(body) },
+        headers: { "Content-Type": "application/json", ...(PUBLISHABLE ? { apikey: PUBLISHABLE } : {}), ...authHeaders() },
         body,
         signal: AbortSignal.timeout(120_000),
       });

@@ -113,6 +113,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://infoeau.fr/prix-eau-robinet</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://infoeau.fr/sources-eau</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -856,6 +862,96 @@
     <loc>https://infoeau.fr/qualite-eau/nancy-54000</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/eau-robinet-pesticides-transparence-dans-mon-eau</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-21/eau-robinet-pesticides-transparence-dans-mon-eau-1797871530455.png</image:loc>
+      <image:title>Eau du robinet : entre seuils contestés et quête de transparence</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/eau-potable-martinique-scandale-reseau-defaillant</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-18/eau-potable-martinique-scandale-reseau-defaillant-1797622749324.png</image:loc>
+      <image:title>Eau potable en Martinique : le scandale des défaillances du réseau dénoncé</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/pollution-eau-potable-france-condamnation-invisibilisation</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-18/pollution-eau-potable-france-condamnation-invisibilisation-1797622748826.png</image:loc>
+      <image:title>Pollution de l&apos;eau : la France condamnée et accusée d&apos;opacité</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/scandale-nestle-eaux-en-bouteille-etat-dissimulation</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-18/scandale-nestle-eaux-en-bouteille-etat-dissimulation-1797622734585.png</image:loc>
+      <image:title>Eaux en bouteille : quand l&apos;État a couvert les traitements illégaux de Nestlé</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/eau-robinet-hauts-de-france-pesticides-perchlorates</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-15/eau-robinet-hauts-de-france-pesticides-perchlorates-1797305075735.png</image:loc>
+      <image:title>Eau du robinet dans les Hauts-de-France : le débat sur les micropolluants</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/inchy-en-artois-record-pollution-fluopyram-pfas</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-12-07/inchy-en-artois-record-pollution-fluopyram-pfas-1796675987113.png</image:loc>
+      <image:title>Pollution de l&apos;eau à Inchy-en-Artois : le choc d&apos;un record au fluopyram</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/pfas-eau-potable-arthon-indre-pollution</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-11-30/pfas-eau-potable-arthon-indre-pollution-1796069147056.png</image:loc>
+      <image:title>PFAS dans l&apos;eau potable : l&apos;onde de choc du scandale d&apos;Arthon dans l&apos;Indre</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/pfas-eau-du-robinet-normes-controles-2026</loc>
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-11-23/pfas-eau-du-robinet-normes-controles-2026-1795460855919.png</image:loc>
+      <image:title>PFAS dans l&apos;eau du robinet : ce que change le contrôle obligatoire en 2026</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://infoeau.fr/lettre-de-leau/carte-pfas-eau-robinet-bilan-communes</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://xblogttmomuogdhmaztf.supabase.co/storage/v1/object/public/blog-images/2026-11-16/carte-pfas-eau-robinet-bilan-communes-1794848034398.png</image:loc>
+      <image:title>PFAS dans l&apos;eau potable : la carte de France des communes contaminées</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://infoeau.fr/lettre-de-leau/pesticides-eau-potable-filtres-solutions-pollution</loc>

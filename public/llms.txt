@@ -26,6 +26,7 @@
 - [Classement des eaux en bouteille](/classement): +50 eaux notées sur 80 points selon 11 critères et 12 profils santé.
 - [Quelle eau boire](/quelle-eau-boire): Recommandation d'eau selon le profil (bébé, sport, senior, grossesse).
 - [Prix des eaux](/prix-eaux): Suivi des prix des eaux en bouteille par enseigne.
+- [Prix de l'eau du robinet](/prix-eau-robinet): Prix TTC au m³ de l'eau potable et de l'assainissement collectif par commune (recherche par nom ou code postal), comparaison au département et à la France, communes proches. Données SISPEA – OFB, millésime 2024 (tarifs au 1er janvier 2025), Licence Ouverte. Page en français.
 - [Cours de l'eau](/cours-eau): Évolution historique des prix (robinet vs bouteille).
 - [Carte des polluants](/carte-polluants): Polluants détectés dans l'eau potable.
 - [Index des polluants](/polluants): Polluants et seuils réglementaires.
