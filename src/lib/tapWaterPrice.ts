@@ -33,10 +33,20 @@ export interface Tariff {
   /** Prix retenu : null si absent ou égal à 0. */
   price: number | null;
   anomaly: PriceAnomaly;
+  /**
+   * false : aucun tarif usager n'est attendu (service de production ou de transport sans prix).
+   * Un tel tarif reste affiché dans le détail mais n'est pas compté comme secteur manquant.
+   */
+  expected: boolean;
 }
+
+/** Mission facturée à l'usager, par compétence : seule elle fait attendre un tarif. */
+export const USER_BILLED_MISSION: Record<Competence, string> = { AEP: 'Distribution', AC: 'Collecte' };
 
 export interface LinkPriceInput {
   service_id: number;
+  competence: string;
+  missions: string[] | null;
   price_ttc_m3: number | null;
   price_anomaly: string | null;
   zones: unknown;
@@ -57,19 +67,36 @@ export const classifyPrice = (raw: unknown): { price: number | null; anomaly: Pr
   return { price: n, anomaly: null };
 };
 
-/** Un lien commune × service porte un tarif par zone tarifaire ; sans zone, un seul tarif (éventuellement vide). */
+/**
+ * Lien dont les missions sont connues et ne comprennent pas celle facturée à l'usager
+ * (eau potable : Distribution ; assainissement : Collecte). Missions vides : on ne sait pas, donc false.
+ */
+export const hasNoUserBilledMission = (link: Pick<LinkPriceInput, 'competence' | 'missions'>): boolean => {
+  const missions = link.missions ?? [];
+  const billed = USER_BILLED_MISSION[link.competence as Competence];
+  return missions.length > 0 && billed !== undefined && !missions.includes(billed);
+};
+
+/**
+ * Un lien commune × service porte un tarif par zone tarifaire ; sans zone, un seul tarif (éventuellement vide).
+ * Un lien sans aucun prix et sans mission facturée à l'usager n'est pas attendu ; un lien avec prix compte toujours.
+ */
 export const tariffsOfLink = (link: LinkPriceInput): Tariff[] => {
   const zones = Array.isArray(link.zones) ? (link.zones as Array<{ label?: unknown; price?: unknown }>) : [];
+  let tariffs: Array<Omit<Tariff, 'expected'>>;
   if (zones.length === 0) {
     const c = classifyPrice(link.price_ttc_m3);
     const anomaly = c.anomaly ?? (link.price_anomaly === 'zero' ? 'zero' : null);
-    return [{ serviceId: link.service_id, label: null, price: c.price, anomaly }];
+    tariffs = [{ serviceId: link.service_id, label: null, price: c.price, anomaly }];
+  } else {
+    tariffs = zones.map((z) => {
+      const c = classifyPrice(z?.price);
+      const label = typeof z?.label === 'string' && z.label.trim() ? z.label.trim() : null;
+      return { serviceId: link.service_id, label, price: c.price, anomaly: c.anomaly };
+    });
   }
-  return zones.map((z) => {
-    const c = classifyPrice(z?.price);
-    const label = typeof z?.label === 'string' && z.label.trim() ? z.label.trim() : null;
-    return { serviceId: link.service_id, label, price: c.price, anomaly: c.anomaly };
-  });
+  const expected = tariffs.some((t) => t.price !== null) || !hasNoUserBilledMission(link);
+  return tariffs.map((t) => ({ ...t, expected }));
 };
 
 export type SideStatus = 'absent' | 'unknown' | 'single' | 'range';
@@ -89,11 +116,13 @@ export interface SideSummary {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export const summarizeSide = (tariffs: Tariff[]): SideSummary => {
+export const summarizeSide = (all: Tariff[]): SideSummary => {
+  // Les tarifs non attendus (production, transport) sont ignorés du décompte ; ils restent des services de la commune.
+  const tariffs = all.filter((t) => t.expected);
   const priced = tariffs.map((t) => t.price).filter((p): p is number => p !== null);
   const missingCount = tariffs.length - priced.length;
   const hasAlert = tariffs.some((t) => t.anomaly === 'above_10');
-  if (tariffs.length === 0) return { status: 'absent', min: null, max: null, tariffCount: 0, missingCount: 0, partial: false, hasAlert };
+  if (all.length === 0) return { status: 'absent', min: null, max: null, tariffCount: 0, missingCount: 0, partial: false, hasAlert };
   if (priced.length === 0) return { status: 'unknown', min: null, max: null, tariffCount: tariffs.length, missingCount, partial: false, hasAlert };
   const distinct = new Set(priced.map((p) => p.toFixed(4)));
   return {
@@ -176,3 +205,10 @@ export const formatPrice = (n: number): string =>
   `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 export const formatEuros = (n: number): string => `${n.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} €`;
+
+/**
+ * Touche Entrée : le premier résultat n'est sélectionnable que si la recherche terminée
+ * porte sur le texte actuellement saisi (et non sur celui d'avant le délai de saisie).
+ */
+export const canSelectFirstResult = (typed: string, searched: string, settled: boolean): boolean =>
+  settled && typed.trim().length >= 2 && typed.trim() === searched.trim();

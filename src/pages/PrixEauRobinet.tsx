@@ -14,7 +14,7 @@ import { seoData } from '@/utils/seoData';
 import {
   annualBill, annualVolumeM3, clampPersons, compareToReference, estimationBasis, formatEuros, formatPrice,
   FRANCE_OFFICIAL, LITRES_PER_PERSON_PER_DAY, PERSONS_MAX, PERSONS_MIN, referenceBill, REFERENCE_VOLUME_M3,
-  summarizeSide, summarizeTotal, TAP_WATER_YEAR, tariffsOfLink,
+  canSelectFirstResult, summarizeSide, summarizeTotal, TAP_WATER_YEAR, tariffsOfLink,
   type Competence, type SideSummary, type Tariff, type TotalSummary,
 } from '@/lib/tapWaterPrice';
 import {
@@ -251,7 +251,7 @@ function ServiceCard({ line }: { line: CommuneServiceLine }) {
         <ul className="text-right">
           {tariffs.map((t, i) => (
             <li key={i} className="font-semibold text-foreground">
-              {t.price !== null ? m3(t.price) : NOT_PROVIDED}
+              {t.price !== null ? m3(t.price) : t.expected ? NOT_PROVIDED : <span className="text-sm font-normal text-muted-foreground">pas de tarif usager attendu</span>}
               {t.label && t.label !== DEFAULT_ZONE_LABEL && <span className="block text-xs font-normal text-muted-foreground">{t.label}</span>}
               {t.anomaly === 'above_10' && <span className="block text-xs font-normal text-amber-800">valeur atypique (&gt; 10 €/m³)</span>}
               {t.anomaly === 'zero' && <span className="block text-xs font-normal text-muted-foreground">prix à 0 dans la source</span>}
@@ -265,6 +265,11 @@ function ServiceCard({ line }: { line: CommuneServiceLine }) {
         <div><dt className="inline text-muted-foreground">Missions : </dt><dd className="inline">{link.missions.length ? link.missions.join(', ') : NOT_PROVIDED}</dd></div>
         <div><dt className="inline text-muted-foreground">Statut de la donnée : </dt><dd className="inline">{service?.data_status ?? NOT_PROVIDED}</dd></div>
       </dl>
+      {tariffs.every((t) => !t.expected) && (
+        <p className="mt-2 text-xs text-muted-foreground" data-testid="no-user-tariff">
+          {link.competence === 'AEP' ? 'Production ou transfert sans distribution' : 'Transport ou dépollution sans collecte'} : pas de tarif usager attendu pour ce service ; il n’est pas compté parmi les secteurs non renseignés.
+        </p>
+      )}
     </li>
   );
 }
@@ -396,6 +401,8 @@ export default function PrixEauRobinet() {
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
   const debounced = useDebounced(text.trim());
+  /** Texte validé par Entrée, en attente des résultats qui lui correspondent. */
+  const [submitted, setSubmitted] = useState<string | null>(null);
 
   const search = useQuery({
     queryKey: ['tapWater', 'search', debounced],
@@ -421,6 +428,16 @@ export default function PrixEauRobinet() {
   }, [loadedName]);
 
   const results = search.data ?? [];
+  const settled = search.isSuccess && !search.isFetching;
+  const firstResult = results[0];
+  // Entrée : on attend que la recherche porte sur le texte saisi avant de retenir le premier résultat.
+  useEffect(() => {
+    if (submitted === null || submitted !== text.trim()) return;
+    if (!canSelectFirstResult(submitted, debounced, settled)) return;
+    setSubmitted(null);
+    if (firstResult) select(firstResult.insee_code, firstResult.name);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitted, text, debounced, settled, firstResult]);
   const schemas = [
     SEO.schemaData,
     {
@@ -452,14 +469,14 @@ export default function PrixEauRobinet() {
 
         <section aria-labelledby="search-title" className="mt-6 max-w-3xl">
           <h2 id="search-title" className="sr-only">Rechercher une commune</h2>
-          <form role="search" onSubmit={(e) => { e.preventDefault(); if (results[0]) select(results[0].insee_code, results[0].name); }}>
+          <form role="search" onSubmit={(e) => { e.preventDefault(); setOpen(true); setSubmitted(text.trim()); }}>
             <label htmlFor="commune-search" className="mb-2 block text-sm font-medium text-foreground">Commune ou code postal</label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input
                 id="commune-search" type="search" inputMode="search" autoComplete="off" className="h-12 pl-10 text-base"
                 placeholder="Ex. Brest ou 29200" value={text}
-                onChange={(e) => { setText(e.target.value); setOpen(true); }}
+                onChange={(e) => { setText(e.target.value); setOpen(true); setSubmitted(null); }}
               />
             </div>
           </form>

@@ -185,11 +185,11 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center space-x-1 flex-1 justify-center max-w-4xl" role="navigation" aria-label={t('nav.navigation')}>
+          <nav className="hidden xl:flex items-center flex-1 min-w-0 justify-center mx-2" role="navigation" aria-label={t('nav.navigation')}>
             {/* Classement — accès direct, page la plus visitée */}
             <Link
               to={rankingHref}
-              className={`h-9 px-3 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground whitespace-nowrap inline-flex items-center ${
+              className={`h-9 px-1 text-[13px] min-[1400px]:px-2 min-[1400px]:text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground whitespace-nowrap inline-flex items-center ${
                 isActive(rankingHref) ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -204,7 +204,7 @@ const Header = () => {
                 onMouseLeave={handleDropdownLeave}
               >
                 <button
-                  className={`h-9 px-3 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground whitespace-nowrap inline-flex items-center gap-1 ${
+                  className={`h-9 px-1 text-[13px] min-[1400px]:px-2 min-[1400px]:text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground whitespace-nowrap inline-flex items-center gap-1 ${
                     isDropdownActive(dropdown.items) ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                   aria-expanded={openDropdown === dropdown.id}
@@ -237,11 +237,10 @@ const Header = () => {
             {/* Lettre de l'eau — accès direct */}
             <Link
               to="/lettre-de-leau"
-              className={`h-9 px-3 text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground whitespace-nowrap inline-flex items-center gap-1.5 ${
+              className={`h-9 px-1 text-[13px] min-[1400px]:px-2 min-[1400px]:text-sm font-medium rounded-md transition-colors hover:bg-accent hover:text-accent-foreground whitespace-nowrap inline-flex items-center gap-1.5 ${
                 isActive('/lettre-de-leau') ? 'bg-accent text-accent-foreground' : 'text-blue-600 hover:text-blue-700'
               }`}
             >
-              <Newspaper className="h-3.5 w-3.5" />
               Lettre de l'eau
             </Link>
 
@@ -253,13 +252,12 @@ const Header = () => {
                   <Link
                     key={item.href}
                     to={item.href}
-                    className={`h-9 px-3 text-sm font-medium rounded-md transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
+                    className={`h-9 px-1 text-[13px] min-[1400px]:px-2 min-[1400px]:text-sm font-medium rounded-md transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
                       isActive(item.href)
                         ? 'bg-accent text-accent-foreground'
                         : 'text-blue-600 hover:text-blue-700 hover:bg-accent'
                     }`}
                   >
-                    <MapPinned className="h-3.5 w-3.5" />
                     {item.label}
                   </Link>
                 ))}

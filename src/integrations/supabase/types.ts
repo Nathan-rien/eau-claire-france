@@ -773,9 +773,11 @@ export type Database = {
       }
       tap_water_communes: {
         Row: {
+          ac_missing_count: number
           ac_price_max: number | null
           ac_price_min: number | null
           ac_service_count: number
+          aep_missing_count: number
           aep_price_max: number | null
           aep_price_min: number | null
           aep_service_count: number
@@ -797,9 +799,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ac_missing_count?: number
           ac_price_max?: number | null
           ac_price_min?: number | null
           ac_service_count?: number
+          aep_missing_count?: number
           aep_price_max?: number | null
           aep_price_min?: number | null
           aep_service_count?: number
@@ -820,9 +824,11 @@ export type Database = {
           year: number
         }
         Update: {
+          ac_missing_count?: number
           ac_price_max?: number | null
           ac_price_min?: number | null
           ac_service_count?: number
+          aep_missing_count?: number
           aep_price_max?: number | null
           aep_price_min?: number | null
           aep_service_count?: number
@@ -882,6 +888,222 @@ export type Database = {
         Relationships: []
       }
       tap_water_services: {
+        Row: {
+          bill_120_collectivity_ht: number | null
+          bill_120_operator_ht: number | null
+          bill_120_taxes: number | null
+          collectivity_id: number | null
+          collectivity_name: string | null
+          collectivity_type: string | null
+          competence: string
+          data_status: string | null
+          dept_code: string | null
+          fixed_part_collectivity_ht: number | null
+          fixed_part_operator_ht: number | null
+          import_id: string
+          management_end: string | null
+          management_mode: string | null
+          management_start: string | null
+          operator_name: string | null
+          operator_status: string | null
+          population: number | null
+          price_anomaly: string | null
+          price_raw: number | null
+          price_ttc_m3: number | null
+          service_id: number
+          service_name: string | null
+          updated_at: string
+          vat_rate: number | null
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          bill_120_collectivity_ht?: number | null
+          bill_120_operator_ht?: number | null
+          bill_120_taxes?: number | null
+          collectivity_id?: number | null
+          collectivity_name?: string | null
+          collectivity_type?: string | null
+          competence: string
+          data_status?: string | null
+          dept_code?: string | null
+          fixed_part_collectivity_ht?: number | null
+          fixed_part_operator_ht?: number | null
+          import_id: string
+          management_end?: string | null
+          management_mode?: string | null
+          management_start?: string | null
+          operator_name?: string | null
+          operator_status?: string | null
+          population?: number | null
+          price_anomaly?: string | null
+          price_raw?: number | null
+          price_ttc_m3?: number | null
+          service_id: number
+          service_name?: string | null
+          updated_at?: string
+          vat_rate?: number | null
+          year: number
+        }
+        Update: {
+          bill_120_collectivity_ht?: number | null
+          bill_120_operator_ht?: number | null
+          bill_120_taxes?: number | null
+          collectivity_id?: number | null
+          collectivity_name?: string | null
+          collectivity_type?: string | null
+          competence?: string
+          data_status?: string | null
+          dept_code?: string | null
+          fixed_part_collectivity_ht?: number | null
+          fixed_part_operator_ht?: number | null
+          import_id?: string
+          management_end?: string | null
+          management_mode?: string | null
+          management_start?: string | null
+          operator_name?: string | null
+          operator_status?: string | null
+          population?: number | null
+          price_anomaly?: string | null
+          price_raw?: number | null
+          price_ttc_m3?: number | null
+          service_id?: number
+          service_name?: string | null
+          updated_at?: string
+          vat_rate?: number | null
+          year?: number
+        }
+        Relationships: []
+      }
+      tap_water_staging_commune_services: {
+        Row: {
+          adhesion_type: string | null
+          competence: string
+          import_id: string
+          insee_code: string
+          missions: string[]
+          price_anomaly: string | null
+          price_raw: number | null
+          price_ttc_m3: number | null
+          sector: string | null
+          service_id: number
+          updated_at: string
+          year: number
+          zones: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          adhesion_type?: string | null
+          competence: string
+          import_id: string
+          insee_code: string
+          missions?: string[]
+          price_anomaly?: string | null
+          price_raw?: number | null
+          price_ttc_m3?: number | null
+          sector?: string | null
+          service_id: number
+          updated_at?: string
+          year: number
+          zones?: NonNullable<Json>
+        }
+        Update: {
+          adhesion_type?: string | null
+          competence?: string
+          import_id?: string
+          insee_code?: string
+          missions?: string[]
+          price_anomaly?: string | null
+          price_raw?: number | null
+          price_ttc_m3?: number | null
+          sector?: string | null
+          service_id?: number
+          updated_at?: string
+          year?: number
+          zones?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      tap_water_staging_communes: {
+        Row: {
+          ac_missing_count: number
+          ac_price_max: number | null
+          ac_price_min: number | null
+          ac_service_count: number
+          aep_missing_count: number
+          aep_price_max: number | null
+          aep_price_min: number | null
+          aep_service_count: number
+          dept_code: string
+          geo_matched: boolean
+          has_price_anomaly: boolean
+          import_id: string
+          insee_code: string
+          latitude: number | null
+          longitude: number | null
+          name: string
+          name_search: string
+          population: number | null
+          postal_codes: string[]
+          region_code: string | null
+          total_price_ttc_m3: number | null
+          updated_at: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          ac_missing_count?: number
+          ac_price_max?: number | null
+          ac_price_min?: number | null
+          ac_service_count?: number
+          aep_missing_count?: number
+          aep_price_max?: number | null
+          aep_price_min?: number | null
+          aep_service_count?: number
+          dept_code: string
+          geo_matched?: boolean
+          has_price_anomaly?: boolean
+          import_id: string
+          insee_code: string
+          latitude?: number | null
+          longitude?: number | null
+          name: string
+          name_search: string
+          population?: number | null
+          postal_codes?: string[]
+          region_code?: string | null
+          total_price_ttc_m3?: number | null
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          ac_missing_count?: number
+          ac_price_max?: number | null
+          ac_price_min?: number | null
+          ac_service_count?: number
+          aep_missing_count?: number
+          aep_price_max?: number | null
+          aep_price_min?: number | null
+          aep_service_count?: number
+          dept_code?: string
+          geo_matched?: boolean
+          has_price_anomaly?: boolean
+          import_id?: string
+          insee_code?: string
+          latitude?: number | null
+          longitude?: number | null
+          name?: string
+          name_search?: string
+          population?: number | null
+          postal_codes?: string[]
+          region_code?: string | null
+          total_price_ttc_m3?: number | null
+          updated_at?: string
+          year?: number
+        }
+        Relationships: []
+      }
+      tap_water_staging_services: {
         Row: {
           bill_120_collectivity_ht: number | null
           bill_120_operator_ht: number | null
@@ -1215,8 +1437,14 @@ export type Database = {
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
-      tap_water_finalize_import: {
-        Args: { p_import_id: string; p_year: number }
+      tap_water_commit_import: {
+        Args: {
+          p_details?: Json
+          p_dry_run?: boolean
+          p_files?: Json
+          p_import_id: string
+          p_year: number
+        }
         Returns: Json
       }
       tap_water_nearby_communes: {
@@ -1235,12 +1463,15 @@ export type Database = {
           total_price_ttc_m3: number
         }[]
       }
+      tap_water_recompute: { Args: { p_year: number }; Returns: Json }
       tap_water_search_communes: {
         Args: { p_limit?: number; p_query: string; p_year: number }
         Returns: {
+          ac_missing_count: number
           ac_price_max: number | null
           ac_price_min: number | null
           ac_service_count: number
+          aep_missing_count: number
           aep_price_max: number | null
           aep_price_min: number | null
           aep_service_count: number

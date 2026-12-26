@@ -1,10 +1,15 @@
 import {
   annualBill, annualVolumeM3, classifyPrice, clampPersons, compareToReference, estimationBasis,
-  FRANCE_OFFICIAL, referenceBill, summarizeSide, summarizeTotal, tariffsOfLink,
+  canSelectFirstResult, FRANCE_OFFICIAL, referenceBill, summarizeSide, summarizeTotal, tariffsOfLink,
 } from '../tapWaterPrice';
 
-const link = (service_id: number, price: number | null, zones?: Array<{ label: string | null; price: number | null }>) => ({
+const link = (
+  service_id: number, price: number | null, zones?: Array<{ label: string | null; price: number | null }>,
+  competence: 'AEP' | 'AC' = 'AEP', missions: string[] = [],
+) => ({
   service_id,
+  competence,
+  missions,
   price_ttc_m3: price,
   price_anomaly: null,
   zones: zones ?? (price === null ? [] : [{ label: 'Indicateur tarif', price }]),
@@ -29,6 +34,41 @@ describe('Prix de l\u2019eau du robinet — règles d\u2019affichage', () => {
     expect(ac.status).toBe('single');
     expect(ac.partial).toBe(true);
     expect(summarizeTotal(side(link(176855, 2.03)), ac)).toEqual({ kind: 'partial', value: 4.31, hasAlert: false });
+  });
+
+  test('service sans prix et sans mission facturée à l\u2019usager : ignoré du décompte (Paris, Lille)', () => {
+    const acParis = side(link(97298, 2.28, undefined, 'AC', ['Collecte']), link(97296, null, undefined, 'AC', ['Transport', 'Dépollution']));
+    expect(acParis).toMatchObject({ status: 'single', partial: false, missingCount: 0, tariffCount: 1 });
+    const aepParis = side(link(176855, 2.03, undefined, 'AEP', ['Production', 'Transfert', 'Distribution']));
+    expect(summarizeTotal(aepParis, acParis)).toEqual({ kind: 'unique', value: 4.31, hasAlert: false });
+    const aepLille = side(link(217814, 2.42, undefined, 'AEP', ['Distribution']), link(138445, null, undefined, 'AEP', ['Production', 'Transfert']));
+    expect(aepLille.partial).toBe(false);
+  });
+
+  test('sans prix mais avec la mission facturée à l\u2019usager, ou missions vides : compte comme manquant', () => {
+    expect(side(link(1, 2.1, undefined, 'AEP', ['Distribution']), link(2, null, undefined, 'AEP', ['Distribution'])).partial).toBe(true);
+    expect(side(link(1, 2.1, undefined, 'AC', ['Collecte']), link(2, null, undefined, 'AC', [])).partial).toBe(true);
+    // « Collecte » n'est pas la mission usager de l'eau potable.
+    expect(side(link(1, 2.1, undefined, 'AEP', ['Distribution']), link(2, null, undefined, 'AEP', ['Collecte'])).partial).toBe(false);
+  });
+
+  test('un lien avec prix est toujours pris en compte, même sans mission usager', () => {
+    const aep = side(link(1, 2.1, undefined, 'AEP', ['Distribution']), link(2, 2.6, undefined, 'AEP', ['Production']));
+    expect(aep).toMatchObject({ status: 'range', min: 2.1, max: 2.6 });
+    const zoned = side(link(3, 2, [{ label: 'A', price: 2 }, { label: 'B', price: null }], 'AEP', ['Production']));
+    expect(zoned).toMatchObject({ status: 'single', partial: true, missingCount: 1 });
+  });
+
+  test('services de production seuls, sans prix : la commune reste « non renseignée », pas « sans service »', () => {
+    expect(side(link(1, null, undefined, 'AEP', ['Production'])).status).toBe('unknown');
+  });
+
+  test('Entrée ne sélectionne le premier résultat que si la recherche porte sur le texte saisi', () => {
+    expect(canSelectFirstResult('Brest', 'Brest', true)).toBe(true);
+    expect(canSelectFirstResult('Bres', 'Bre', true)).toBe(false);
+    expect(canSelectFirstResult('Brest', 'Brest', false)).toBe(false);
+    expect(canSelectFirstResult(' 29200 ', '29200', true)).toBe(true);
+    expect(canSelectFirstResult('B', 'B', true)).toBe(false);
   });
 
   test('un prix à 0 compte comme secteur non renseigné', () => {

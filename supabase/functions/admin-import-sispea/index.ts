@@ -1,4 +1,6 @@
 // Import SISPEA (prix de l'eau du robinet) : seule porte d'écriture des tables tap_water_*.
+// Les lots arrivent dans des tables tampon ; « finalize » les bascule en une seule transaction
+// (tap_water_commit_import), qui refuse la bascule si les volumes sont nuls ou anormalement bas.
 // Appelée par scripts/import-sispea.ts. La clé service ne quitte jamais le serveur.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
@@ -18,7 +20,8 @@ const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional();
 
 const TABLES = {
   tap_water_services: {
-    onConflict: 'year,competence,service_id',
+    staging: 'tap_water_staging_services',
+    onConflict: 'import_id,year,competence,service_id',
     row: z.object({
       year, competence, service_id: z.number().int(),
       collectivity_id: i, collectivity_name: s, collectivity_type: s, service_name: s, dept_code: s,
@@ -29,7 +32,8 @@ const TABLES = {
     }),
   },
   tap_water_commune_services: {
-    onConflict: 'year,competence,insee_code,service_id',
+    staging: 'tap_water_staging_commune_services',
+    onConflict: 'import_id,year,competence,insee_code,service_id',
     row: z.object({
       year, competence, insee_code: insee, service_id: z.number().int(),
       adhesion_type: s, sector: s, missions: z.array(z.string().max(40)).max(6),
@@ -38,7 +42,8 @@ const TABLES = {
     }),
   },
   tap_water_communes: {
-    onConflict: 'year,insee_code',
+    staging: 'tap_water_staging_communes',
+    onConflict: 'import_id,year,insee_code',
     row: z.object({
       year, insee_code: insee, name: z.string().min(1).max(200), name_search: z.string().max(200),
       dept_code: z.string().min(2).max(3), region_code: s, population: i,
@@ -108,7 +113,8 @@ Deno.serve(async (req) => {
     const rows = z.array(def.row).safeParse(body.rows);
     if (!rows.success) return json({ ok: false, error: rows.error.issues.slice(0, 5) }, 400);
     const stamped = rows.data.map((r) => ({ ...r, import_id: body.import_id, updated_at: new Date().toISOString() }));
-    const { error } = await admin.from(body.table).upsert(stamped as never, { onConflict: def.onConflict });
+    // Écriture en tampon uniquement : les tables lues par le site ne changent qu'à la bascule.
+    const { error } = await admin.from(def.staging).upsert(stamped as never, { onConflict: def.onConflict });
     if (error) {
       console.error('upsert failed', body.table, error);
       return json({ ok: false, error: error.message }, 500);
@@ -116,19 +122,17 @@ Deno.serve(async (req) => {
     return json({ ok: true, table: body.table, rows: stamped.length });
   }
 
-  const { data: finalize, error: finalizeError } = await admin.rpc('tap_water_finalize_import', {
+  const { data: finalize, error: finalizeError } = await admin.rpc('tap_water_commit_import', {
     p_year: body.year,
     p_import_id: body.import_id,
+    p_files: body.files,
+    p_details: body.details ?? null,
   });
   if (finalizeError) {
-    console.error('finalize failed', finalizeError);
-    return json({ ok: false, error: finalizeError.message }, 500);
-  }
-  if (body.files.length) {
-    const { error } = await admin.from('tap_water_imports').insert(
-      body.files.map((f) => ({ ...f, import_id: body.import_id, year: body.year, status: 'ok', details: body.details ?? null })),
-    );
-    if (error) return json({ ok: false, error: error.message }, 500);
+    console.error('commit failed', finalizeError);
+    // TW409 : bascule refusée (volumes tampon nuls ou anormalement bas), données en place intactes.
+    const refused = finalizeError.code === 'TW409';
+    return json({ ok: false, refused, error: finalizeError.message }, refused ? 409 : 500);
   }
   return json({ ok: true, finalize });
 });
